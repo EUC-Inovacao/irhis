@@ -20,13 +20,15 @@ Patients wear five **Movella DOT** inertial sensors on the thighs, lower legs an
 
 ## Quick start
 
-**App** (needs Node 22+ with **npm 11**, and a physical phone with a development build for anything that uses the sensors):
+**App** (needs Node 22+ with **npm 11.19.1**, and a physical phone with a development build for anything that uses the sensors):
 
 ```bash
 cd frontend
 npm ci                      # npm 10 cannot read the lock file; check with `npm -v`
 npm run start:dev-client
 ```
+
+Type check and tests (no phone needed): `node scripts/check-types.js` and `npx jest`. See [docs/development.md](docs/development.md#first-day-type-checking-and-tests-only).
 
 **Backend:**
 
