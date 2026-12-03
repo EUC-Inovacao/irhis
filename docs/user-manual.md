@@ -22,6 +22,8 @@ The live count is a guide; the repetitions saved come from the full analysis and
 
 Each recording is saved as a new session; the clinician's assignment stays as the plan, so the same exercises can be done every day.
 
+Patients have no bottom tab bar. **History** and **Sensors** open from the arrow menu next to the notification bell, and every screen has a back arrow at the top left. Clinicians keep their tabs (Patients, Sensors, Session).
+
 The rest of this manual describes the full recording screen used by clinicians.
 
 ---

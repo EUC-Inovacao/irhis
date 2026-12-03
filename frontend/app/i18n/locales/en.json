@@ -41,7 +41,8 @@
     "profile": "Profile",
     "connectSensors": "Connect Sensors",
     "sensors": "Sensors",
-    "recordExercise": "Record Exercise"
+    "recordExercise": "Record Exercise",
+    "menu": "Menu"
   },
   "login": {
     "welcomeBackTo": "Welcome back to",

@@ -162,7 +162,7 @@ const PatientHomeScreen = ({ navigation }: any) => {
 
                 <TouchableOpacity
                     style={[styles.historyLink, { borderColor: colors.primary }]}
-                    onPress={() => navigation.navigate('History')}
+                    onPress={() => navigation.navigate('PatientHistory')}
                 >
                     <Ionicons name="calendar-outline" size={22} color={colors.primary} />
                     <Text style={[styles.historyLinkText, { color: colors.primary }]}>{t('patientHome.viewFullHistory')}</Text>

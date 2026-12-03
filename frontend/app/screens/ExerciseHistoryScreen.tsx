@@ -106,7 +106,7 @@ useFocusEffect(
   };
 
   return (
-    <SafeAreaView edges={["left", "right"]}
+    <SafeAreaView edges={["left", "right", "bottom"]}
       style={[styles.safeArea, { backgroundColor: colors.background }]}
     >
       <View style={styles.container}>

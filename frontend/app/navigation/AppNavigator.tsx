@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createStackNavigator, StackNavigationProp } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { StackHeaderProps } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
@@ -50,13 +50,64 @@ import RegistrationCompleteScreen from '../screens/onboarding/RegistrationComple
 const Stack = createStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator();
 
+/**
+ * Patients have no bottom tab bar: History and Sensors open from this menu,
+ * next to the notification bell. Doctors keep their tabs.
+ */
+const PatientMenu: React.FC<{ navigation: StackHeaderProps['navigation'] }> = ({ navigation }) => {
+  const { colors } = useTheme();
+  const { t } = useTranslation();
+  const { top } = useSafeAreaInsets();
+  const [open, setOpen] = useState(false);
+
+  const go = (route: 'PatientHistory' | 'SensorSetup') => {
+    setOpen(false);
+    navigation.navigate(route as never);
+  };
+
+  return (
+    <>
+      <TouchableOpacity
+        style={styles.menuButton}
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={t('navigation.menu')}
+      >
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={24} color={colors.text} />
+      </TouchableOpacity>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable style={styles.menuBackdrop} onPress={() => setOpen(false)}>
+          <View
+            style={[
+              styles.menuCard,
+              { top: top + 52, backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            <TouchableOpacity style={styles.menuItem} onPress={() => go('PatientHistory')}>
+              <Ionicons name="calendar-outline" size={24} color={colors.text} />
+              <Text style={[styles.menuItemText, { color: colors.text }]}>{t('navigation.history')}</Text>
+            </TouchableOpacity>
+            <View style={[styles.menuDivider, { backgroundColor: colors.border }]} />
+            <TouchableOpacity style={styles.menuItem} onPress={() => go('SensorSetup')}>
+              <Ionicons name="bluetooth-outline" size={24} color={colors.text} />
+              <Text style={[styles.menuItemText, { color: colors.text }]}>{t('navigation.sensors')}</Text>
+            </TouchableOpacity>
+          </View>
+        </Pressable>
+      </Modal>
+    </>
+  );
+};
+
 const CustomHeader: React.FC<StackHeaderProps> = ({ navigation, route, options }) => {
   const { colors } = useTheme();
   const { user } = useAuth();
   const title = options.headerTitle?.toString() || route.name;
+  const isPatient = user?.role?.toLowerCase() === 'patient';
 
   return (
-    <SafeAreaView style={[styles.headerSafeArea, { backgroundColor: colors.card }]}>
+    // Top (status bar) and sides only: the bottom inset showed as a white strip under the bar
+    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.headerSafeArea, { backgroundColor: colors.card }]}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           {navigation.canGoBack() && (
@@ -70,6 +121,7 @@ const CustomHeader: React.FC<StackHeaderProps> = ({ navigation, route, options }
           <Text style={[styles.headerTitle, { color: colors.text }]}>{title}</Text>
         </View>
         <View style={styles.headerRight}>
+          {isPatient && <PatientMenu navigation={navigation} />}
           <TouchableOpacity style={styles.notificationButton}>
             <Ionicons name="notifications-outline" size={24} color={colors.text} />
           </TouchableOpacity>
@@ -87,69 +139,6 @@ const CustomHeader: React.FC<StackHeaderProps> = ({ navigation, route, options }
         </View>
       </View>
     </SafeAreaView>
-  );
-};
-
-const PatientTabNavigator = () => {
-  const { colors } = useTheme();
-  const { t } = useTranslation();
-  const { bottom } = useSafeAreaInsets();
-  return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.darkGray,
-        tabBarStyle: {
-          backgroundColor: colors.card,
-          borderTopWidth: 0,
-          elevation: 0,
-          height: 60 + bottom,
-          paddingBottom: 8 + bottom,
-        },
-      }}
-    >
-      <Tab.Screen
-        name="My Exercises"
-        component={PatientHomeScreen}
-        options={{
-          tabBarLabel: t('navigation.myExercises'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="fitness-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="History"
-        component={ExerciseHistoryScreen}
-        options={{
-          tabBarLabel: t('navigation.history'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="time-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Sensors"
-        component={SensorsScreen}
-        options={{
-          tabBarLabel: t('navigation.sensors'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="bluetooth-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Live Session"
-        component={MovellaScreen}
-        options={{
-          tabBarLabel: t('navigation.liveSession'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="recording-outline" size={size} color={color} />
-          ),
-        }}
-      />
-    </Tab.Navigator>
   );
 };
 
@@ -253,7 +242,7 @@ const AppNavigator = () => {
           <>
             <Stack.Screen
               name="Home"
-              component={user.role?.toLowerCase() === 'doctor' ? DoctorTabNavigator : PatientTabNavigator}
+              component={user.role?.toLowerCase() === 'doctor' ? DoctorTabNavigator : PatientHomeScreen}
               options={{ 
                 headerTitle: user.role?.toLowerCase() === 'doctor' ? t('navigation.clinicalDashboard') : t('navigation.myDashboard')
               }}
@@ -365,7 +354,7 @@ const AppNavigator = () => {
             <Stack.Screen
               name="PatientHistory"
               component={ExerciseHistoryScreen}
-              options={{ headerTitle: t('Exercise History') }}
+              options={{ headerTitle: t('navigation.history'), headerBackTitle: t('common.back') }}
             />
             {/* Novas Rotas da Task IRHIS-25 */}
             <Stack.Screen 
@@ -499,6 +488,41 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
+  },
+  menuButton: {
+    padding: 8,
+  },
+  menuBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.15)',
+  },
+  menuCard: {
+    position: 'absolute',
+    right: 16,
+    minWidth: 220,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingVertical: 6,
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+  },
+  menuItemText: {
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  menuDivider: {
+    height: 1,
+    marginHorizontal: 12,
   },
   notificationButton: {
     padding: 8,
