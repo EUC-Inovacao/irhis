@@ -479,8 +479,6 @@ const PatientDetailScreen = ({ route, navigation }: any) => {
           </View>
         )}
 
-        <MovementAnalysisCard patientId={patientData.id} />
-
         {selectedExercise && role === "doctor" && (
           <View style={[styles.section, { backgroundColor: colors.card }]}>
             <View style={styles.sectionHeader}>
