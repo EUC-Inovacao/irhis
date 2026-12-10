@@ -67,12 +67,12 @@ function mapMetricRow(m: MetricRow) {
     MinROM: toNum(m.MinROM ?? raw.MinROM ?? raw.minROM ?? m.MaxExtension ?? raw.MaxExtension) ?? null,
     MaxROM: toNum(m.MaxROM ?? raw.MaxROM ?? raw.maxROM ?? m.MaxFlexion ?? raw.MaxFlexion) ?? null,
     AvgVelocity: toNum(m.AvgVelocity ?? raw.AvgVelocity ?? raw.avgVelocity) ?? null,
-    Joint: (m.Joint ?? raw.Joint ?? raw.joint) ?? null,
-    Side: (m.Side ?? raw.Side ?? raw.side) ?? null,
+    Joint: String(m.Joint ?? raw.Joint ?? raw.joint) ?? null,
+    Side: String(m.Side ?? raw.Side ?? raw.side) ?? null,
     MinVelocity: toNum(m.MinVelocity ?? raw.MinVelocity ?? raw.minVelocity) ?? null,
     MaxVelocity: toNum(m.MaxVelocity ?? raw.MaxVelocity ?? raw.maxVelocity) ?? null,
     P95Velocity: toNum(m.P95Velocity ?? raw.P95Velocity ?? raw.p95Velocity) ?? null,
-    CenterMassDisplacement: toNum(m.CenterMassDisplacement ?? raw.CenterMassDisplacement ?? raw.centerMassDisplacement) ?? null,
+    CenterMassDisplacement: String(m.CenterMassDisplacement ?? raw.CenterMassDisplacement ?? raw.centerMassDisplacement) ?? null,
   };
 }
 

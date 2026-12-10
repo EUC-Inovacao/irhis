@@ -58,7 +58,6 @@ const MovementAnalysisCard: React.FC<MovementAnalysisCardProps> = ({ patientId }
             setIsLoading(false);
         }
     };
-
 };
 
 const styles = StyleSheet.create({
