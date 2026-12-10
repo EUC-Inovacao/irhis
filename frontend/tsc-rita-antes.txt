@@ -1,0 +1,21 @@
+app/analysis/__tests__/analysisPipeline.test.ts(60,61): error TS2353: Object literal may only specify known properties, and 'thresholdDeg' does not exist in type '{ minDist?: number; ampThreshAbs?: number; ampThreshFrac?: number; }'.
+app/analysis/__tests__/metrics.test.ts(101,9): error TS2353: Object literal may only specify known properties, and 'thresholdDeg' does not exist in type '{ minDist?: number; ampThreshAbs?: number; ampThreshFrac?: number; }'.
+app/analysis/__tests__/metrics.test.ts(114,9): error TS2353: Object literal may only specify known properties, and 'thresholdDeg' does not exist in type '{ minDist?: number; ampThreshAbs?: number; ampThreshFrac?: number; }'.
+app/analysis/__tests__/metrics.test.ts(219,9): error TS2353: Object literal may only specify known properties, and 'thresholdDeg' does not exist in type '{ minDist?: number; ampThreshAbs?: number; ampThreshFrac?: number; }'.
+app/components/MovementAnalysisCard.tsx(32,7): error TS2322: Type '({ patientId }: MovementAnalysisCardProps) => void' is not assignable to type 'FC<MovementAnalysisCardProps>'.
+app/components/MovementAnalysisCard.tsx(52,35): error TS2352: Conversion of type 'PerKneeAnalysisResult' to type 'AnalysisResult' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+app/components/PatientProgressGraphs.tsx(155,12): error TS2769: No overload matches this call.
+app/io/zipReader.ts(303,5): error TS2322: Type 'SensorStream' is not assignable to type 'boolean'.
+app/screens/DoctorHomeScreen.tsx(166,36): error TS2345: Argument of type 'MetricsSummaryItem' is not assignable to parameter of type '{ [k: string]: unknown; avgROM?: number; avgVelocity?: number; }'.
+app/screens/MovellaScreen.tsx(177,7): error TS2322: Type 'number' is not assignable to type 'Timeout'.
+app/screens/MovellaScreen.tsx(393,9): error TS2353: Object literal may only specify known properties, and 'thresholdAngleDeg' does not exist in type 'AnalysisOptions'.
+app/screens/MovellaScreen.tsx(1462,39): error TS2345: Argument of type '[string, { patientId: string; exerciseTypeId: any; exerciseName: any; }]' is not assignable to parameter of type 'never'.
+app/screens/PatientDetailScreen.tsx(332,28): error TS2551: Property 'sessionTitle' does not exist on type '{ safeArea: { flex: number; }; container: { flex: number; }; contentContainer: { padding: number; }; title: { fontSize: number; fontWeight: "bold"; marginBottom: number; }; subtitle: { fontSize: number; fontWeight: "500"; marginBottom: number; }; ... 31 more ...; feedbackComments: { ...; }; }'. Did you mean 'sectionTitle'?
+app/screens/PatientListScreen.tsx(51,19): error TS2554: Expected 0 arguments, but got 1.
+app/services/__tests__/localAnalysisApi.test.ts(115,9): error TS2353: Object literal may only specify known properties, and 'thresholdAngleDeg' does not exist in type 'AnalysisOptions'.
+app/services/__tests__/localAnalysisApi.test.ts(166,9): error TS2353: Object literal may only specify known properties, and 'thresholdAngleDeg' does not exist in type 'AnalysisOptions'.
+app/services/movellaBleService.ts(1375,43): error TS2345: Argument of type 'number' is not assignable to parameter of type 'Timeout'.
+app/services/movementService.ts(398,7): error TS2322: Type '{ dominantSide: string; distribution: { left: number; right: number; }; }' is not assignable to type '{ dominantSide: "left" | "right"; distribution: { left: number; right: number; }; }'.
+app/services/realtimeDataService.ts(96,5): error TS2322: Type 'number' is not assignable to type 'Timeout'.
+app/services/sessionService.ts(102,5): error TS2322: Type '{ Repetitions: number; AvgROM: number; MinROM: number; MaxROM: number; AvgVelocity: number; Joint: unknown; Side: unknown; MinVelocity: number; MaxVelocity: number; P95Velocity: number; CenterMassDisplacement: number; }[]' is not assignable to type 'SessionMetric[]'.
+app/services/sessionService.ts(445,7): error TS2353: Object literal may only specify known properties, and 'patientId' does not exist in type 'CreateSessionWithMetricsDto'.

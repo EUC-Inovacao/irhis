@@ -1,0 +1,2833 @@
+npm warn Unknown builtin config "globalignorefile". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  console.log
+    Loaded 2 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 1 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 1 samples for DeviceTag 2 (right shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 1 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.warn
+    Unknown DeviceTag null in file readme.txt
+
+      178 |         !DEVICE_TAG_MAPPING[deviceTag as keyof typeof DEVICE_TAG_MAPPING]
+      179 |       ) {
+    > 180 |         console.warn(`Unknown DeviceTag ${deviceTag} in file ${fileName}`);
+          |                 ^
+      181 |         continue;
+      182 |       }
+      183 |
+
+      at warn (app/io/zipReader.ts:180:17)
+          at _loop.next (<anonymous>)
+      at _loop (app/io/zipReader.ts:163:35)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL app/services/__tests__/zipAnalysisService.test.ts
+  ● Test suite failed to run
+
+    Cannot find module './zipAnalysisService' from 'app/services/__tests__/zipAnalysisService.test.ts'
+
+    However, Jest was able to find:
+    	'./zipAnalysisService.test.ts'
+
+    You might want to include a file extension in your import, or update your 'moduleFileExtensions', which is currently ['js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'json', 'node'].
+
+    See https://jestjs.io/docs/configuration#modulefileextensions-arraystring
+
+    > 1 | import { analyzeZip, loadSessionFromZip } from './zipAnalysisService';
+        | ^
+      2 | import JSZip from 'jszip';
+      3 |
+      4 | /**
+
+      at Resolver._throwModNotFoundError (node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.require (app/services/__tests__/zipAnalysisService.test.ts:1:1)
+
+FAIL app/analysis/__tests__/metrics.test.ts
+  Metrics
+    baselineSubtract
+      ✓ should subtract baseline from angle series (16 ms)
+    gradient
+      ✓ should calculate gradient using finite differences (2 ms)
+    avgVelocity
+      ✓ should calculate average velocity (2 ms)
+    peakVelocity
+      ✕ should find peak velocity (5 ms)
+    smoothData
+      ✓ should smooth data using moving average (2 ms)
+    countPeaks
+      ✓ should detect peaks in sinusoidal data (2 ms)
+      ✕ should not count valleys as peaks (4 ms)
+    rom
+      ✓ should calculate range of motion (1 ms)
+    maxFlexExt
+      ✕ should find maximum flexion and extension (3 ms)
+    calculateAsymmetry
+      ✓ should calculate asymmetry metrics (1 ms)
+      ✓ should identify balanced side when differences are small (1 ms)
+    Utility functions
+      ✓ should calculate mean correctly (2 ms)
+      ✓ should calculate absolute values (1 ms)
+      ✓ should find maximum value (2 ms)
+      ✕ should calculate percentile (4 ms)
+      ✕ should apply moving average (2 ms)
+    Updated countPeaks
+      ✓ should detect peaks using the new algorithm (1 ms)
+      ✓ should handle empty data
+
+  ● Metrics › peakVelocity › should find peak velocity
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 10
+    Received:   10
+
+      69 |       const result = peakVelocity(angles, timeSeconds);
+      70 |
+    > 71 |       expect(result).toBeGreaterThan(10); // Should find the peak velocity
+         |                      ^
+      72 |     });
+      73 |   });
+      74 |
+
+      at Object.toBeGreaterThan (app/analysis/__tests__/metrics.test.ts:71:22)
+
+  ● Metrics › countPeaks › should not count valleys as peaks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      116 |       });
+      117 |
+    > 118 |       expect(result).toBe(2); // Should find 2 peaks, not the valley
+          |                      ^
+      119 |     });
+      120 |   });
+      121 |
+
+      at Object.toBe (app/analysis/__tests__/metrics.test.ts:118:22)
+
+  ● Metrics › maxFlexExt › should find maximum flexion and extension
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 120
+    Received: 0
+
+      137 |
+      138 |       expect(result.maxFlexion).toBe(60); // Minimum value (most flexed)
+    > 139 |       expect(result.maxExtension).toBe(120); // Maximum value (most extended)
+          |                                   ^
+      140 |     });
+      141 |   });
+      142 |
+
+      at Object.toBe (app/analysis/__tests__/metrics.test.ts:139:35)
+
+  ● Metrics › Utility functions › should calculate percentile
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 9.5
+    Received: 9
+
+      187 |       const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      188 |       expect(percentile(arr, 50)).toBe(5); // median
+    > 189 |       expect(percentile(arr, 95)).toBe(9.5);
+          |                                   ^
+      190 |       expect(percentile(arr, 0)).toBe(1);
+      191 |       expect(percentile(arr, 100)).toBe(10);
+      192 |     });
+
+      at Object.toBe (app/analysis/__tests__/metrics.test.ts:189:35)
+
+  ● Metrics › Utility functions › should apply moving average
+
+    expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 1
+    Received: 1.5
+
+    Expected precision:    1
+    Expected difference: < 0.05
+    Received difference:   0.5
+
+      195 |       const data = new Float64Array([1, 2, 3, 4, 5]);
+      196 |       const result = movingAverage(data, 3);
+    > 197 |       expect(result[0]).toBeCloseTo(1, 1);
+          |                         ^
+      198 |       expect(result[1]).toBeCloseTo(2, 1);
+      199 |       expect(result[2]).toBeCloseTo(3, 1);
+      200 |       expect(result[3]).toBeCloseTo(4, 1);
+
+      at Object.toBeCloseTo (app/analysis/__tests__/metrics.test.ts:197:25)
+
+FAIL app/io/__tests__/zipReader.test.ts
+  ZIP Reader
+    extractDeviceTag
+      ✓ should extract DeviceTag from header line (19 ms)
+      ✓ should handle DeviceTag with comma format (2 ms)
+      ✓ should return null for missing DeviceTag (1 ms)
+    parseCSVContent
+      ✓ should parse CSV content into sensor data (4 ms)
+      ✓ should skip invalid rows (1 ms)
+    loadSessionFromZip
+      ✓ should load session data from ZIP file (122 ms)
+      ✓ should handle multiple sensor files (20 ms)
+      ✓ should skip non-CSV files (19 ms)
+    validateRequiredSensors
+      ✕ should validate all required sensors are present (10 ms)
+      ✕ should identify missing sensors (1 ms)
+      ✕ should handle empty session (2 ms)
+    DeviceTag mapping
+      ✓ should have correct device tag mappings (3 ms)
+
+  ● ZIP Reader › validateRequiredSensors › should validate all required sensors are present
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: {"ex": [0, 0], "ey": [90, 90], "ez": [0, 0], "quat": [[1, 0, 0, 0], [1, 0, 0, 0]], "t": [0, 1], "tag": 2}
+
+      221 |       const result = validateRequiredSensors(session as any);
+      222 |
+    > 223 |       expect(result.isValid).toBe(true);
+          |                              ^
+      224 |       expect(result.missing).toHaveLength(0);
+      225 |       expect(result.available).toHaveLength(5);
+      226 |     });
+
+      at Object.toBe (app/io/__tests__/zipReader.test.ts:223:30)
+
+  ● ZIP Reader › validateRequiredSensors › should identify missing sensors
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: undefined
+
+      257 |       const result = validateRequiredSensors(session as any);
+      258 |
+    > 259 |       expect(result.isValid).toBe(false);
+          |                              ^
+      260 |       expect(result.missing).toContain("left thigh");
+      261 |       expect(result.missing).toContain("left shank");
+      262 |       expect(result.missing).toContain("pelvis");
+
+      at Object.toBe (app/io/__tests__/zipReader.test.ts:259:30)
+
+  ● ZIP Reader › validateRequiredSensors › should handle empty session
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: undefined
+
+      270 |       const result = validateRequiredSensors(session as any);
+      271 |
+    > 272 |       expect(result.isValid).toBe(false);
+          |                              ^
+      273 |       expect(result.missing).toHaveLength(5);
+      274 |       expect(result.available).toHaveLength(0);
+      275 |     });
+
+      at Object.toBe (app/io/__tests__/zipReader.test.ts:272:30)
+
+  console.log
+    Loaded 600 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 2 (right shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 3 (left thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 4 (left shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+FAIL app/analysis/__tests__/kinematics.test.ts
+  Kinematics
+    quatFromEulerZYX
+      ✓ should convert Euler angles to quaternion correctly (20 ms)
+      ✓ should handle 90-degree rotations (2 ms)
+    rotateVecByQuat
+      ✓ should rotate vector by quaternion (2 ms)
+      ✓ should handle 90-degree rotation around Z-axis (2 ms)
+    mat3FromQuat
+      ✓ should convert quaternion to rotation matrix (5 ms)
+    kneeAngleSeries
+      ✕ should calculate knee angles from thigh and shank quaternions (9 ms)
+      ✓ should handle parallel vectors (0-degree angle) (1 ms)
+    hipFlexSeries
+      ✕ should calculate hip flexion from pelvis and thigh quaternions (2 ms)
+    unwrapDegrees
+      ✕ should unwrap degrees to handle 359° spikes (3 ms)
+      ✓ should handle empty array (2 ms)
+    Constants
+      ✓ should have correct bone axis (4 ms)
+      ✓ should have correct pelvis frame axes (1 ms)
+
+  ● Kinematics › kneeAngleSeries › should calculate knee angles from thigh and shank quaternions
+
+    expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 90
+    Received: 0
+
+    Expected precision:    1
+    Expected difference: < 0.05
+    Received difference:   90
+
+      88 |
+      89 |       expect(angles.length).toBe(2);
+    > 90 |       expect(angles[0]).toBeCloseTo(90, 1); // 90-degree angle between thigh and shank
+         |                         ^
+      91 |     });
+      92 |
+      93 |     it("should handle parallel vectors (0-degree angle)", () => {
+
+      at Object.toBeCloseTo (app/analysis/__tests__/kinematics.test.ts:90:25)
+
+  ● Kinematics › hipFlexSeries › should calculate hip flexion from pelvis and thigh quaternions
+
+    expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 45
+    Received: 0
+
+    Expected precision:    1
+    Expected difference: < 0.05
+    Received difference:   45
+
+      120 |
+      121 |       expect(angles.length).toBe(2);
+    > 122 |       expect(angles[0]).toBeCloseTo(45, 1); // Should detect 45-degree hip flexion
+          |                         ^
+      123 |     });
+      124 |   });
+      125 |
+
+      at Object.toBeCloseTo (app/analysis/__tests__/kinematics.test.ts:122:25)
+
+  ● Kinematics › unwrapDegrees › should unwrap degrees to handle 359° spikes
+
+    expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 0
+    Received: 1
+
+    Expected precision:    1
+    Expected difference: < 0.05
+    Received difference:   1
+
+      133 |       expect(unwrapped[2]).toBeCloseTo(3, 1);
+      134 |       expect(unwrapped[3]).toBeCloseTo(-1, 1); // 359 unwrapped to -1
+    > 135 |       expect(unwrapped[4]).toBeCloseTo(0, 1);
+          |                            ^
+      136 |       expect(unwrapped[5]).toBeCloseTo(1, 1);
+      137 |       expect(unwrapped[6]).toBeCloseTo(2, 1);
+      138 |     });
+
+      at Object.toBeCloseTo (app/analysis/__tests__/kinematics.test.ts:135:28)
+
+  console.log
+    Loaded 600 samples for DeviceTag 5 (pelvis null)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    alignQuaternionData - thigh: 600 shank: 600 time: 600
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 600 shank: 600
+
+      at log (app/services/analysisApi.ts:414:11)
+
+FAIL app/analysis/__tests__/analysisPipeline.test.ts
+  Analysis Pipeline
+    Synthetic 5-cycle dataset
+      ✓ should generate synthetic data and expect repetitions===5, rom>0, avgVelocity>0 (43 ms)
+    Header parsing
+      ✓ should extract DeviceTag from header line correctly (2 ms)
+    Time correctness
+      ✓ should use seconds in velocity calculations (2 ms)
+    Missing sensor handling
+      ✓ should handle missing sensors gracefully (5 ms)
+    Angle unwrapping
+      ✕ should unwrap degrees correctly (6 ms)
+    No network assertion
+      ✓ should work without network calls (4 ms)
+
+  ● Analysis Pipeline › Angle unwrapping › should unwrap degrees correctly
+
+    expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 0
+    Received: 1
+
+    Expected precision:    1
+    Expected difference: < 0.05
+    Received difference:   1
+
+      182 |       expect(unwrapped[2]).toBeCloseTo(3, 1);
+      183 |       expect(unwrapped[3]).toBeCloseTo(-1, 1); // 359 unwrapped to -1
+    > 184 |       expect(unwrapped[4]).toBeCloseTo(0, 1);
+          |                            ^
+      185 |       expect(unwrapped[5]).toBeCloseTo(1, 1);
+      186 |       expect(unwrapped[6]).toBeCloseTo(2, 1);
+      187 |     });
+
+      at Object.toBeCloseTo (app/analysis/__tests__/analysisPipeline.test.ts:184:28)
+
+  console.warn
+    QC KNEE { rom: 0.0000017075472925031877 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:477:2)
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:339:2)
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0.0000017075472925031877 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:477:2)
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:339:2)
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    alignQuaternionData - thigh: 600 shank: 600 time: 600
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 600 shank: 600
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0.0000017075472925031877 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:282:30)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0.0000017075472925031877 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:282:30)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [HIP FINAL - Pelvis Frame] {
+      romValue: 0,
+      maxFlexion: 0,
+      maxExtension: 0,
+      maxAbduction: 1.698885207476617e-14,
+      maxRotation: 1.2314958638126036e-14,
+      actualMin: 0,
+      actualMax: 0,
+      calculatedROM: 0,
+      range: '0.0° to 0.0°',
+      velocities: { avg: 0, peak: 0, p95: 0 }
+    }
+
+      574 |       : 0;
+      575 |
+    > 576 |   console.warn("[HIP FINAL - Pelvis Frame]", {
+          |           ^
+      577 |     romValue,
+      578 |     maxFlexion,
+      579 |     maxExtension,
+
+      at warn (app/services/analysisApi.ts:576:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:604:2)
+      at apply (app/services/analysisApi.ts:482:33)
+      at analyzeHipMetrics (app/services/analysisApi.ts:290:32)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [HIP FINAL - Pelvis Frame] {
+      romValue: 0,
+      maxFlexion: 0,
+      maxExtension: 0,
+      maxAbduction: 1.698885207476617e-14,
+      maxRotation: 1.2314958638126036e-14,
+      actualMin: 0,
+      actualMax: 0,
+      calculatedROM: 0,
+      range: '0.0° to 0.0°',
+      velocities: { avg: 0, peak: 0, p95: 0 }
+    }
+
+      574 |       : 0;
+      575 |
+    > 576 |   console.warn("[HIP FINAL - Pelvis Frame]", {
+          |           ^
+      577 |     romValue,
+      578 |     maxFlexion,
+      579 |     maxExtension,
+
+      at warn (app/services/analysisApi.ts:576:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:482:33)
+      at analyzeHipMetrics (app/services/analysisApi.ts:295:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] knee ROM L/R 0.0000017075472925031877 0.0000017075472925031877
+
+      211 |   // Single set of QC logs per spec (console-only, not UI)
+      212 |   // eslint-disable-next-line no-console
+    > 213 |   console.warn(
+          |           ^
+      214 |     "[QC] knee ROM L/R",
+      215 |     result.knee.left.rom,
+      216 |     result.knee.right.rom
+
+      at warn (app/services/analysisApi.ts:213:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  ROM L/R 0 0
+
+      217 |   );
+      218 |   // eslint-disable-next-line no-console
+    > 219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+          |           ^
+      220 |   // eslint-disable-next-line no-console
+      221 |   console.warn(
+      222 |     "[QC] hip  peakVel",
+
+      at warn (app/services/analysisApi.ts:219:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  peakVel 0 0
+
+      219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+      220 |   // eslint-disable-next-line no-console
+    > 221 |   console.warn(
+          |           ^
+      222 |     "[QC] hip  peakVel",
+      223 |     result.hip.left.peakVelocity,
+      224 |     result.hip.right.peakVelocity
+
+      at warn (app/services/analysisApi.ts:221:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC HIP] { L: { rom: 0, peak: 0 }, R: { rom: 0, peak: 0 } }
+
+      334 |   const aw = detectActiveWindow(leftKneeVel, rightKneeVel, timeRef);
+      335 |   performConsoleQC(result, aw, true);
+    > 336 |   console.warn("[QC HIP]", { L: { rom: result.hip.left.rom, peak: result.hip.left.peakVelocity }, R: { rom: result.hip.right.rom, peak: result.hip.right.peakVelocity } });
+          |           ^
+      337 |
+      338 |   return result;
+      339 | }
+
+      at warn (app/services/analysisApi.ts:336:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    Loaded 600 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 2 (right shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 3 (left thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 4 (left shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 5 (pelvis null)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    alignQuaternionData - thigh: 600 shank: 600 time: 600
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 600 shank: 600
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0.0000017075472925031877 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0.0000017075472925031877 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    alignQuaternionData - thigh: 600 shank: 600 time: 600
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 600 shank: 600
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0.0000017075472925031877 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:282:30)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0.0000017075472925031877 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:282:30)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [HIP FINAL - Pelvis Frame] {
+      romValue: 0,
+      maxFlexion: 0,
+      maxExtension: 0,
+      maxAbduction: 1.698885207476617e-14,
+      maxRotation: 1.2314958638126036e-14,
+      actualMin: 0,
+      actualMax: 0,
+      calculatedROM: 0,
+      range: '0.0° to 0.0°',
+      velocities: { avg: 0, peak: 0, p95: 0 }
+    }
+
+      574 |       : 0;
+      575 |
+    > 576 |   console.warn("[HIP FINAL - Pelvis Frame]", {
+          |           ^
+      577 |     romValue,
+      578 |     maxFlexion,
+      579 |     maxExtension,
+
+      at warn (app/services/analysisApi.ts:576:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:482:33)
+      at analyzeHipMetrics (app/services/analysisApi.ts:290:32)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [HIP FINAL - Pelvis Frame] {
+      romValue: 0,
+      maxFlexion: 0,
+      maxExtension: 0,
+      maxAbduction: 1.698885207476617e-14,
+      maxRotation: 1.2314958638126036e-14,
+      actualMin: 0,
+      actualMax: 0,
+      calculatedROM: 0,
+      range: '0.0° to 0.0°',
+      velocities: { avg: 0, peak: 0, p95: 0 }
+    }
+
+      574 |       : 0;
+      575 |
+    > 576 |   console.warn("[HIP FINAL - Pelvis Frame]", {
+          |           ^
+      577 |     romValue,
+      578 |     maxFlexion,
+      579 |     maxExtension,
+
+      at warn (app/services/analysisApi.ts:576:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:482:33)
+      at analyzeHipMetrics (app/services/analysisApi.ts:295:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] knee ROM L/R 0.0000017075472925031877 0.0000017075472925031877
+
+      211 |   // Single set of QC logs per spec (console-only, not UI)
+      212 |   // eslint-disable-next-line no-console
+    > 213 |   console.warn(
+          |           ^
+      214 |     "[QC] knee ROM L/R",
+      215 |     result.knee.left.rom,
+      216 |     result.knee.right.rom
+
+      at warn (app/services/analysisApi.ts:213:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  ROM L/R 0 0
+
+      217 |   );
+      218 |   // eslint-disable-next-line no-console
+    > 219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+          |           ^
+      220 |   // eslint-disable-next-line no-console
+      221 |   console.warn(
+      222 |     "[QC] hip  peakVel",
+
+      at warn (app/services/analysisApi.ts:219:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  peakVel 0 0
+
+      219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+      220 |   // eslint-disable-next-line no-console
+    > 221 |   console.warn(
+          |           ^
+      222 |     "[QC] hip  peakVel",
+      223 |     result.hip.left.peakVelocity,
+      224 |     result.hip.right.peakVelocity
+
+      at warn (app/services/analysisApi.ts:221:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC HIP] { L: { rom: 0, peak: 0 }, R: { rom: 0, peak: 0 } }
+
+      334 |   const aw = detectActiveWindow(leftKneeVel, rightKneeVel, timeRef);
+      335 |   performConsoleQC(result, aw, true);
+    > 336 |   console.warn("[QC HIP]", { L: { rom: result.hip.left.rom, peak: result.hip.left.peakVelocity }, R: { rom: result.hip.right.rom, peak: result.hip.right.peakVelocity } });
+          |           ^
+      337 |
+      338 |   return result;
+      339 | }
+
+      at warn (app/services/analysisApi.ts:336:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    Loaded 1 samples for DeviceTag 3 (left thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 1 samples for DeviceTag 4 (left shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 180 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 180 samples for DeviceTag 2 (right shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    alignQuaternionData - thigh: 180 shank: 180 time: 180
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 180 shank: 180
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] knee ROM L/R 0 0
+
+      211 |   // Single set of QC logs per spec (console-only, not UI)
+      212 |   // eslint-disable-next-line no-console
+    > 213 |   console.warn(
+          |           ^
+      214 |     "[QC] knee ROM L/R",
+      215 |     result.knee.left.rom,
+      216 |     result.knee.right.rom
+
+      at warn (app/services/analysisApi.ts:213:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  ROM L/R 0 0
+
+      217 |   );
+      218 |   // eslint-disable-next-line no-console
+    > 219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+          |           ^
+      220 |   // eslint-disable-next-line no-console
+      221 |   console.warn(
+      222 |     "[QC] hip  peakVel",
+
+      at warn (app/services/analysisApi.ts:219:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  peakVel 0 0
+
+      219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+      220 |   // eslint-disable-next-line no-console
+    > 221 |   console.warn(
+          |           ^
+      222 |     "[QC] hip  peakVel",
+      223 |     result.hip.left.peakVelocity,
+      224 |     result.hip.right.peakVelocity
+
+      at warn (app/services/analysisApi.ts:221:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC HIP] { L: { rom: 0, peak: 0 }, R: { rom: 0, peak: 0 } }
+
+      334 |   const aw = detectActiveWindow(leftKneeVel, rightKneeVel, timeRef);
+      335 |   performConsoleQC(result, aw, true);
+    > 336 |   console.warn("[QC HIP]", { L: { rom: result.hip.left.rom, peak: result.hip.left.peakVelocity }, R: { rom: result.hip.right.rom, peak: result.hip.right.peakVelocity } });
+          |           ^
+      337 |
+      338 |   return result;
+      339 | }
+
+      at warn (app/services/analysisApi.ts:336:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    Loaded 360 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 360 samples for DeviceTag 2 (right shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    alignQuaternionData - thigh: 360 shank: 360 time: 360
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 360 shank: 360
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] knee ROM L/R 0 0
+
+      211 |   // Single set of QC logs per spec (console-only, not UI)
+      212 |   // eslint-disable-next-line no-console
+    > 213 |   console.warn(
+          |           ^
+      214 |     "[QC] knee ROM L/R",
+      215 |     result.knee.left.rom,
+      216 |     result.knee.right.rom
+
+      at warn (app/services/analysisApi.ts:213:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  ROM L/R 0 0
+
+      217 |   );
+      218 |   // eslint-disable-next-line no-console
+    > 219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+          |           ^
+      220 |   // eslint-disable-next-line no-console
+      221 |   console.warn(
+      222 |     "[QC] hip  peakVel",
+
+      at warn (app/services/analysisApi.ts:219:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  peakVel 0 0
+
+      219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+      220 |   // eslint-disable-next-line no-console
+    > 221 |   console.warn(
+          |           ^
+      222 |     "[QC] hip  peakVel",
+      223 |     result.hip.left.peakVelocity,
+      224 |     result.hip.right.peakVelocity
+
+      at warn (app/services/analysisApi.ts:221:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC HIP] { L: { rom: 0, peak: 0 }, R: { rom: 0, peak: 0 } }
+
+      334 |   const aw = detectActiveWindow(leftKneeVel, rightKneeVel, timeRef);
+      335 |   performConsoleQC(result, aw, true);
+    > 336 |   console.warn("[QC HIP]", { L: { rom: result.hip.left.rom, peak: result.hip.left.peakVelocity }, R: { rom: result.hip.right.rom, peak: result.hip.right.peakVelocity } });
+          |           ^
+      337 |
+      338 |   return result;
+      339 | }
+
+      at warn (app/services/analysisApi.ts:336:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    Loaded 720 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 720 samples for DeviceTag 2 (right shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    alignQuaternionData - thigh: 720 shank: 720 time: 720
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 720 shank: 720
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] knee ROM L/R 0 0
+
+      211 |   // Single set of QC logs per spec (console-only, not UI)
+      212 |   // eslint-disable-next-line no-console
+    > 213 |   console.warn(
+          |           ^
+      214 |     "[QC] knee ROM L/R",
+      215 |     result.knee.left.rom,
+      216 |     result.knee.right.rom
+
+      at warn (app/services/analysisApi.ts:213:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  ROM L/R 0 0
+
+      217 |   );
+      218 |   // eslint-disable-next-line no-console
+    > 219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+          |           ^
+      220 |   // eslint-disable-next-line no-console
+      221 |   console.warn(
+      222 |     "[QC] hip  peakVel",
+
+      at warn (app/services/analysisApi.ts:219:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  peakVel 0 0
+
+      219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+      220 |   // eslint-disable-next-line no-console
+    > 221 |   console.warn(
+          |           ^
+      222 |     "[QC] hip  peakVel",
+      223 |     result.hip.left.peakVelocity,
+      224 |     result.hip.right.peakVelocity
+
+      at warn (app/services/analysisApi.ts:221:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC HIP] { L: { rom: 0, peak: 0 }, R: { rom: 0, peak: 0 } }
+
+      334 |   const aw = detectActiveWindow(leftKneeVel, rightKneeVel, timeRef);
+      335 |   performConsoleQC(result, aw, true);
+    > 336 |   console.warn("[QC HIP]", { L: { rom: result.hip.left.rom, peak: result.hip.left.peakVelocity }, R: { rom: result.hip.right.rom, peak: result.hip.right.peakVelocity } });
+          |           ^
+      337 |
+      338 |   return result;
+      339 | }
+
+      at warn (app/services/analysisApi.ts:336:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    Loaded 1 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 1 samples for DeviceTag 2 (right shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    alignQuaternionData - thigh: 1 shank: 1 time: 1
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 1 shank: 1
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] knee ROM L/R 0 0
+
+      211 |   // Single set of QC logs per spec (console-only, not UI)
+      212 |   // eslint-disable-next-line no-console
+    > 213 |   console.warn(
+          |           ^
+      214 |     "[QC] knee ROM L/R",
+      215 |     result.knee.left.rom,
+      216 |     result.knee.right.rom
+
+      at warn (app/services/analysisApi.ts:213:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  ROM L/R 0 0
+
+      217 |   );
+      218 |   // eslint-disable-next-line no-console
+    > 219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+          |           ^
+      220 |   // eslint-disable-next-line no-console
+      221 |   console.warn(
+      222 |     "[QC] hip  peakVel",
+
+      at warn (app/services/analysisApi.ts:219:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  peakVel 0 0
+
+      219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+      220 |   // eslint-disable-next-line no-console
+    > 221 |   console.warn(
+          |           ^
+      222 |     "[QC] hip  peakVel",
+      223 |     result.hip.left.peakVelocity,
+      224 |     result.hip.right.peakVelocity
+
+      at warn (app/services/analysisApi.ts:221:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC HIP] { L: { rom: 0, peak: 0 }, R: { rom: 0, peak: 0 } }
+
+      334 |   const aw = detectActiveWindow(leftKneeVel, rightKneeVel, timeRef);
+      335 |   performConsoleQC(result, aw, true);
+    > 336 |   console.warn("[QC HIP]", { L: { rom: result.hip.left.rom, peak: result.hip.left.peakVelocity }, R: { rom: result.hip.right.rom, peak: result.hip.right.peakVelocity } });
+          |           ^
+      337 |
+      338 |   return result;
+      339 | }
+
+      at warn (app/services/analysisApi.ts:336:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    Loaded 600 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 2 (right shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 3 (left thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 4 (left shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 5 (pelvis null)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    alignQuaternionData - thigh: 600 shank: 600 time: 600
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 600 shank: 600
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0.0000017075472925031877 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0.0000017075472925031877 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    alignQuaternionData - thigh: 600 shank: 600 time: 600
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 600 shank: 600
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0.0000017075472925031877 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:282:30)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0.0000017075472925031877 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:282:30)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [HIP FINAL - Pelvis Frame] {
+      romValue: 0,
+      maxFlexion: 0,
+      maxExtension: 0,
+      maxAbduction: 1.698885207476617e-14,
+      maxRotation: 1.2314958638126036e-14,
+      actualMin: 0,
+      actualMax: 0,
+      calculatedROM: 0,
+      range: '0.0° to 0.0°',
+      velocities: { avg: 0, peak: 0, p95: 0 }
+    }
+
+      574 |       : 0;
+      575 |
+    > 576 |   console.warn("[HIP FINAL - Pelvis Frame]", {
+          |           ^
+      577 |     romValue,
+      578 |     maxFlexion,
+      579 |     maxExtension,
+
+      at warn (app/services/analysisApi.ts:576:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:482:33)
+      at analyzeHipMetrics (app/services/analysisApi.ts:290:32)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [HIP FINAL - Pelvis Frame] {
+      romValue: 0,
+      maxFlexion: 0,
+      maxExtension: 0,
+      maxAbduction: 1.698885207476617e-14,
+      maxRotation: 1.2314958638126036e-14,
+      actualMin: 0,
+      actualMax: 0,
+      calculatedROM: 0,
+      range: '0.0° to 0.0°',
+      velocities: { avg: 0, peak: 0, p95: 0 }
+    }
+
+      574 |       : 0;
+      575 |
+    > 576 |   console.warn("[HIP FINAL - Pelvis Frame]", {
+          |           ^
+      577 |     romValue,
+      578 |     maxFlexion,
+      579 |     maxExtension,
+
+      at warn (app/services/analysisApi.ts:576:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:482:33)
+      at analyzeHipMetrics (app/services/analysisApi.ts:295:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] knee ROM L/R 0.0000017075472925031877 0.0000017075472925031877
+
+      211 |   // Single set of QC logs per spec (console-only, not UI)
+      212 |   // eslint-disable-next-line no-console
+    > 213 |   console.warn(
+          |           ^
+      214 |     "[QC] knee ROM L/R",
+      215 |     result.knee.left.rom,
+      216 |     result.knee.right.rom
+
+      at warn (app/services/analysisApi.ts:213:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  ROM L/R 0 0
+
+      217 |   );
+      218 |   // eslint-disable-next-line no-console
+    > 219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+          |           ^
+      220 |   // eslint-disable-next-line no-console
+      221 |   console.warn(
+      222 |     "[QC] hip  peakVel",
+
+      at warn (app/services/analysisApi.ts:219:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  peakVel 0 0
+
+      219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+      220 |   // eslint-disable-next-line no-console
+    > 221 |   console.warn(
+          |           ^
+      222 |     "[QC] hip  peakVel",
+      223 |     result.hip.left.peakVelocity,
+      224 |     result.hip.right.peakVelocity
+
+      at warn (app/services/analysisApi.ts:221:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC HIP] { L: { rom: 0, peak: 0 }, R: { rom: 0, peak: 0 } }
+
+      334 |   const aw = detectActiveWindow(leftKneeVel, rightKneeVel, timeRef);
+      335 |   performConsoleQC(result, aw, true);
+    > 336 |   console.warn("[QC HIP]", { L: { rom: result.hip.left.rom, peak: result.hip.left.peakVelocity }, R: { rom: result.hip.right.rom, peak: result.hip.right.peakVelocity } });
+          |           ^
+      337 |
+      338 |   return result;
+      339 | }
+
+      at warn (app/services/analysisApi.ts:336:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    Loaded 600 samples for DeviceTag 1 (right thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 2 (right shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 3 (left thigh)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 4 (left shank)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    Loaded 600 samples for DeviceTag 5 (pelvis null)
+
+      at log (app/io/zipReader.ts:212:15)
+          at _loop.next (<anonymous>)
+
+  console.log
+    alignQuaternionData - thigh: 600 shank: 600 time: 600
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 600 shank: 600
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0.0000017075472925031877 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0.0000017075472925031877 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:277:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:250:27)
+      at Object.runAnalysis (app/services/analysisApi.ts:354:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    alignQuaternionData - thigh: 600 shank: 600 time: 600
+
+      at log (app/services/analysisApi.ts:405:11)
+
+  console.log
+    alignedQuats - thigh: 600 shank: 600
+
+      at log (app/services/analysisApi.ts:414:11)
+
+  console.warn
+    QC KNEE { rom: 0.0000017075472925031877 }
+
+      456 |   const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      457 |   // eslint-disable-next-line no-console
+    > 458 |   console.warn("QC KNEE", { rom: rom(aWin) });
+          |           ^
+      459 |
+      460 |   // Calculate metrics over active window
+      461 |   const romValue = rom(aWin);
+
+      at warn (app/services/analysisApi.ts:458:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:282:30)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC reps] { minDist: 0.6, prom: 6, reps: 0, romDeg: 0.0000017075472925031877 }
+
+      160 |
+      161 |   // Debug logging
+    > 162 |   console.warn("[QC reps]", {
+          |           ^
+      163 |     minDist,
+      164 |     prom: minProm,
+      165 |     reps,
+
+      at warn (app/services/analysisApi.ts:162:11)
+      at countRepsSafe (app/services/analysisApi.ts:466:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:379:34)
+      at analyzeKneeMetrics (app/services/analysisApi.ts:282:30)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [HIP FINAL - Pelvis Frame] {
+      romValue: 0,
+      maxFlexion: 0,
+      maxExtension: 0,
+      maxAbduction: 1.698885207476617e-14,
+      maxRotation: 1.2314958638126036e-14,
+      actualMin: 0,
+      actualMax: 0,
+      calculatedROM: 0,
+      range: '0.0° to 0.0°',
+      velocities: { avg: 0, peak: 0, p95: 0 }
+    }
+
+      574 |       : 0;
+      575 |
+    > 576 |   console.warn("[HIP FINAL - Pelvis Frame]", {
+          |           ^
+      577 |     romValue,
+      578 |     maxFlexion,
+      579 |     maxExtension,
+
+      at warn (app/services/analysisApi.ts:576:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:482:33)
+      at analyzeHipMetrics (app/services/analysisApi.ts:290:32)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [HIP FINAL - Pelvis Frame] {
+      romValue: 0,
+      maxFlexion: 0,
+      maxExtension: 0,
+      maxAbduction: 1.698885207476617e-14,
+      maxRotation: 1.2314958638126036e-14,
+      actualMin: 0,
+      actualMax: 0,
+      calculatedROM: 0,
+      range: '0.0° to 0.0°',
+      velocities: { avg: 0, peak: 0, p95: 0 }
+    }
+
+      574 |       : 0;
+      575 |
+    > 576 |   console.warn("[HIP FINAL - Pelvis Frame]", {
+          |           ^
+      577 |     romValue,
+      578 |     maxFlexion,
+      579 |     maxExtension,
+
+      at warn (app/services/analysisApi.ts:576:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (app/services/analysisApi.ts:482:33)
+      at analyzeHipMetrics (app/services/analysisApi.ts:295:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] knee ROM L/R 0.0000017075472925031877 0.0000017075472925031877
+
+      211 |   // Single set of QC logs per spec (console-only, not UI)
+      212 |   // eslint-disable-next-line no-console
+    > 213 |   console.warn(
+          |           ^
+      214 |     "[QC] knee ROM L/R",
+      215 |     result.knee.left.rom,
+      216 |     result.knee.right.rom
+
+      at warn (app/services/analysisApi.ts:213:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  ROM L/R 0 0
+
+      217 |   );
+      218 |   // eslint-disable-next-line no-console
+    > 219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+          |           ^
+      220 |   // eslint-disable-next-line no-console
+      221 |   console.warn(
+      222 |     "[QC] hip  peakVel",
+
+      at warn (app/services/analysisApi.ts:219:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC] hip  peakVel 0 0
+
+      219 |   console.warn("[QC] hip  ROM L/R", result.hip.left.rom, result.hip.right.rom);
+      220 |   // eslint-disable-next-line no-console
+    > 221 |   console.warn(
+          |           ^
+      222 |     "[QC] hip  peakVel",
+      223 |     result.hip.left.peakVelocity,
+      224 |     result.hip.right.peakVelocity
+
+      at warn (app/services/analysisApi.ts:221:11)
+      at performConsoleQC (app/services/analysisApi.ts:335:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.warn
+    [QC HIP] { L: { rom: 0, peak: 0 }, R: { rom: 0, peak: 0 } }
+
+      334 |   const aw = detectActiveWindow(leftKneeVel, rightKneeVel, timeRef);
+      335 |   performConsoleQC(result, aw, true);
+    > 336 |   console.warn("[QC HIP]", { L: { rom: result.hip.left.rom, peak: result.hip.left.peakVelocity }, R: { rom: result.hip.right.rom, peak: result.hip.right.peakVelocity } });
+          |           ^
+      337 |
+      338 |   return result;
+      339 | }
+
+      at warn (app/services/analysisApi.ts:336:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL app/services/__tests__/localAnalysisApi.test.ts
+  Local Analysis API
+    Synthetic Dataset Tests
+      ✓ should analyze synthetic data and produce expected metrics (504 ms)
+      ✕ should detect approximately 5 cycles in synthetic data (154 ms)
+    Header Parsing Tests
+      ✓ should correctly parse DeviceTag from CSV header (3 ms)
+      ✓ should handle DeviceTag with comma format (3 ms)
+    Time Correctness Tests
+      ✕ should use seconds for velocity calculations (131 ms)
+    Missing Sensors Tests
+      ✕ should handle missing sensors gracefully (27 ms)
+    No Network Tests
+      ✓ should not make any network calls (141 ms)
+    No Hardcoding Verification
+      ✕ should not contain any hardcoded metric values (5 ms)
+    Artificial Delay Tests
+      ✓ should respect artificial delay parameter (240 ms)
+
+  ● Local Analysis API › Synthetic Dataset Tests › should detect approximately 5 cycles in synthetic data
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      170 |
+      171 |       // Should detect approximately 5 cycles (allowing for some variation)
+    > 172 |       expect(result.knee.left.repetitions).toBeGreaterThanOrEqual(4);
+          |                                            ^
+      173 |       expect(result.knee.left.repetitions).toBeLessThanOrEqual(6);
+      174 |       expect(result.knee.right.repetitions).toBeGreaterThanOrEqual(4);
+      175 |       expect(result.knee.right.repetitions).toBeLessThanOrEqual(6);
+
+      at Object.toBeGreaterThanOrEqual (app/services/__tests__/localAnalysisApi.test.ts:172:44)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Local Analysis API › Time Correctness Tests › should use seconds for velocity calculations
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      289 |
+      290 |       // Higher frequencies should produce higher velocities (more samples per second)
+    > 291 |       expect(results[1].avgVelocity).toBeGreaterThan(results[0].avgVelocity);
+          |                                      ^
+      292 |       expect(results[2].avgVelocity).toBeGreaterThan(results[1].avgVelocity);
+      293 |     });
+      294 |   });
+
+      at Object.toBeGreaterThan (app/services/__tests__/localAnalysisApi.test.ts:291:38)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Local Analysis API › Missing Sensors Tests › should handle missing sensors gracefully
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: undefined
+
+      334 |
+      335 |       // Left knee should have zero values
+    > 336 |       expect(result.knee.left.repetitions).toBe(0);
+          |                                            ^
+      337 |       expect(result.knee.left.rom).toBe(0);
+      338 |     });
+      339 |   });
+
+      at Object.toBe (app/services/__tests__/localAnalysisApi.test.ts:336:44)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Local Analysis API › No Hardcoding Verification › should not contain any hardcoded metric values
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /return\s*{\s*rom:\s*\d+/
+    Received string:      "/**
+     * Local Analysis API - Mock API facade that wraps local computation
+     * Replaces external API calls with local ZIP analysis
+     */
+
+    import { loadSessionFromZip, validateRequiredSensors } from \"../io/zipReader\";
+    import { DEFAULT_BODY_HEIGHT_M, DEFAULT_BODY_MASS_KG } from \"../analysis/bodyMeasurements\";
+    import {
+      kneeAngleSeries,
+      hipFlexSeries,
+      hipFlexSeriesWithROM,
+      hipFlexionWorldFrame,
+      hipAbductionSeries,
+      hipRotationSeries,
+      interpolateByTime,
+      unwrapDegrees,
+    } from \"../analysis/kinematics\";
+    import {
+      baselineSubtract,
+      avgVelocity,
+      peakVelocity,
+      p95Velocity,
+      rom,
+      maxFlexExt,
+      detectActiveWindow,
+      gradient,
+      countPeaks,
+    } from \"../analysis/metrics\";
+    import { buildSegmentModel, analyzeCoM } from \"../analysis/com\";
+    import { AnalysisResult, KneeHipMetrics } from \"../types\";
+
+    // --- dev-only math guards (local helpers; not exported) ---
+    function wrap180(a: number): number {
+      return ((((a + 180) % 360) + 360) % 360) - 180;
+    }
+
+    function unwrapDegreesDev(a: number[]): number[] {
+      if (!a.length) return a;
+      const o: number[] = new Array(a.length);
+      o[0] = a[0];
+      for (let i = 1; i < a.length; i++) {
+        let d = a[i] - a[i - 1];
+        d = wrap180(d);
+        o[i] = o[i - 1] + d;
+      }
+      return o;
+    }
+    function gradientSecondsDev(y: number[], t: number[]): number[] {
+      if (!y.length || !t.length || y.length !== t.length) return [];
+      const g = new Array(y.length).fill(0);
+      for (let i = 1; i < y.length - 1; i++) {
+        const dt = t[i + 1] - t[i - 1];
+        g[i] = dt ? (y[i + 1] - y[i - 1]) / dt : 0;
+      }
+      if (g.length > 1) {
+        g[0] = g[1];
+        g[g.length - 1] = g[g.length - 2];
+      }
+      return g;
+    }
+
+    function median(a: number[]) {
+      if (!a.length) return 0;
+      const b = [...a].sort((x, y) => x - y);
+      const m = Math.floor(b.length / 2);
+      return b.length % 2 ? b[m] : 0.5 * (b[m - 1] + b[m]);
+    }
+
+    function circularSpanDeg(a: number[]): number {
+      // devolve o menor arco (em graus) que cobre todos os pontos de 'a'
+      // Detecta e corrige casos onde pontos cruzam o seam de ±180°
+      if (!a.length) return 0;
+
+      const min = Math.min(...a);
+      const max = Math.max(...a);
+      const span = max - min;
+
+      // Para dados já centrados no neutral, ROM = span simples
+      // Warning se fisicamente impossível (> 180°)
+      if (span > 180) {
+        console.error(
+          \"[circularSpanDeg] CRITICAL: ROM > 180° fisicamente impossível\",
+          {
+            span,
+            min,
+            max,
+          }
+        );
+      }
+
+      return Math.min(180, Math.max(0, span));
+    }
+    function movingAvg(y: number[], w: number) {
+      const n = y.length,
+        k = Math.max(1, w | 0),
+        out = new Array(n).fill(0);
+      let s = 0;
+      for (let i = 0; i < n; i++) {
+        s += y[i];
+        if (i >= k) s -= y[i - k];
+        out[i] = i < k - 1 ? y[i] : s / Math.min(i + 1, k);
+      }
+      return out;
+    }
+    // crude autocorr peak → dominant period (seconds)
+    function estimatePeriodSec(t: number[], y: number[], minT = 0.4, maxT = 4.0) {
+      if (y.length < 5) return 1.0;
+      const dt = median(t.slice(1).map((v, i) => v - t[i])) || 0.02;
+      const y0 = y.map((v) => v - y.reduce((s, x) => s + x, 0) / y.length);
+      const minLag = Math.max(1, Math.floor(minT / dt));
+      const maxLag = Math.min(y.length - 2, Math.floor(maxT / dt));
+      let bestLag = minLag,
+        best = -Infinity;
+      for (let L = minLag; L <= maxLag; L++) {
+        let s = 0;
+        for (let i = L; i < y0.length; i++) s += y0[i] * y0[i - L];
+        if (s > best) {
+          best = s;
+          bestLag = L;
+        }
+      }
+      return bestLag * dt || 1.0;
+    }
+
+    /** Count cycles by local **maxima** with refractory & prominence */
+    function countRepsSafe(
+      angles: Float64Array | number[],
+      t: number[],
+      romHintDeg?: number
+    ): number {
+      const y = angles instanceof Float64Array ? Array.from(angles) : angles;
+      if (!y.length || y.length !== t.length) return 0;
+
+      const dt = median(t.slice(1).map((v, i) => v - t[i])) || 0.02;
+      const ySm = movingAvg(y, Math.max(3, Math.floor(0.15 / dt))); // ~150 ms smooth (less smoothing)
+
+      const romDeg = romHintDeg ?? Math.max(...ySm) - Math.min(...ySm);
+      // Use fixed, consistent parameters instead of autocorrelation
+      const minDist = 0.6; // Fixed 0.6 second minimum distance between peaks
+      const minProm = Math.max(6, 0.25 * romDeg); // Lower prominence threshold
+
+      let reps = 0,
+        lastPeakT = -Infinity,
+        lastMin = ySm[0];
+      for (let i = 1; i < ySm.length - 1; i++) {
+        // track running local min for prominence
+        if (ySm[i] < ySm[i - 1] && ySm[i] < lastMin) lastMin = ySm[i];
+
+        // a local **maximum**
+        if (ySm[i - 1] < ySm[i] && ySm[i] >= ySm[i + 1]) {
+          const prom = ySm[i] - lastMin;
+          const enoughGap = t[i] - lastPeakT >= minDist;
+          if (prom >= minProm && enoughGap) {
+            reps++;
+            lastPeakT = t[i];
+            lastMin = ySm[i]; // reset valley after accepting a peak
+          }
+        }
+      }
+
+      // Debug logging
+      console.warn(\"[QC reps]\", {
+        minDist,
+        prom: minProm,
+        reps,
+        romDeg,
+      });
+
+      return reps;
+    }
+
+    // --- math helpers to build correct series locally (not exported) ---
+    const AXIS_DEV: [number, number, number] = [0, 1, 0];
+    function rotateVecByQuatDev(
+      q: [number, number, number, number],
+      v: [number, number, number]
+    ): [number, number, number] {
+      const [w, x, y, z] = q;
+      const t0 = 2 * (-z * v[1] + y * v[2]);
+      const t1 = 2 * (z * v[0] - x * v[2]);
+      const t2 = 2 * (-y * v[0] + x * v[1]);
+      return [
+        v[0] + w * t0 + (y * t2 - z * t1),
+        v[1] + w * t1 + (z * t0 - x * t2),
+        v[2] + w * t2 + (x * t1 - y * t0),
+      ];
+    }
+    function mat3FromQuatDev([w, x, y, z]: [number, number, number, number]) {
+      return [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+      ] as const;
+    }
+    function transpose3Dev(R: number[][]) {
+      return [
+        [R[0][0], R[1][0], R[2][0]],
+        [R[0][1], R[1][1], R[2][1]],
+        [R[0][2], R[1][2], R[2][2]],
+      ];
+    }
+
+    /**
+     * Console-only QC logging (never render in UI)
+     */
+    export function performConsoleQC(
+      result: AnalysisResult,
+      _activeWindow: { tOn: number; tOff: number },
+      _hipUnwrapApplied: boolean
+    ): void {
+      // Single set of QC logs per spec (console-only, not UI)
+      // eslint-disable-next-line no-console
+      console.warn(
+        \"[QC] knee ROM L/R\",
+        result.knee.left.rom,
+        result.knee.right.rom
+      );
+      // eslint-disable-next-line no-console
+      console.warn(\"[QC] hip  ROM L/R\", result.hip.left.rom, result.hip.right.rom);
+      // eslint-disable-next-line no-console
+      console.warn(
+        \"[QC] hip  peakVel\",
+        result.hip.left.peakVelocity,
+        result.hip.right.peakVelocity
+      );
+    }
+
+    export interface AnalysisOptions {
+      bodyHeight_m?: number;
+      bodyMass_kg?: number;
+      artificialDelayMs?: number;
+    }
+
+    export interface AnalysisApi {
+      analyzeZip(
+        file: File | Buffer | string,
+        opts?: AnalysisOptions
+      ): Promise<AnalysisResult>;
+      /** Analyse a pre-built Session directly — skips ZIP/CSV serialisation */
+      analyzeSession(
+        session: import(\"../io/zipReader\").Session,
+        opts?: AnalysisOptions
+      ): Promise<AnalysisResult>;
+    }
+
+    /**
+     * Shared analysis implementation — works on an already-parsed Session.
+     * Called by both analyzeZip (after parsing) and analyzeSession (directly).
+     */
+    async function runAnalysis(
+      session: import(\"../io/zipReader\").Session,
+      opts: AnalysisOptions
+    ): Promise<AnalysisResult> {
+      const validation = validateRequiredSensors(session);
+
+      const result: AnalysisResult = {
+        knee: {
+          left:  { rom: 0, maxFlexion: 0, maxExtension: 0, avgVelocity: 0, peakVelocity: 0, p95Velocity: 0 },
+          right: { rom: 0, maxFlexion: 0, maxExtension: 0, avgVelocity: 0, peakVelocity: 0, p95Velocity: 0 },
+        },
+        hip: {
+          left:  { rom: 0, maxFlexion: 0, maxExtension: 0, avgVelocity: 0, peakVelocity: 0, p95Velocity: 0 },
+          right: { rom: 0, maxFlexion: 0, maxExtension: 0, avgVelocity: 0, peakVelocity: 0, p95Velocity: 0 },
+        },
+        com: { verticalAmp_cm: 0, mlAmp_cm: 0, apAmp_cm: 0, rms_cm: 0 },
+        asymmetry: {
+          romDifference_knee: 0,
+          romDifference_hip: 0,
+          dominantSide_knee: \"balanced\",
+          dominantSide_hip: \"balanced\",
+        },
+        missingSensors: validation.missing,
+      };
+
+      // Knee angles
+      if (session.streams[1] && session.streams[2]) {
+        result.knee.right = await analyzeKneeMetrics(
+          session.streams[1].quat, session.streams[2].quat, session.streams[1].t, opts
+        );
+      }
+      if (session.streams[3] && session.streams[4]) {
+        result.knee.left = await analyzeKneeMetrics(
+          session.streams[3].quat, session.streams[4].quat, session.streams[3].t, opts
+        );
+      }
+
+      // Hip angles
+      if (session.streams[5]) {
+        if (session.streams[1]) {
+          result.hip.right = await analyzeHipMetrics(
+            session.streams[5].quat, session.streams[1].quat, session.streams[5].t, opts
+          );
+        }
+        if (session.streams[3]) {
+          result.hip.left = await analyzeHipMetrics(
+            session.streams[5].quat, session.streams[3].quat, session.streams[5].t, opts
+          );
+        }
+      }
+
+      // Center of Mass
+      if (session.streams[5]) {
+        try {
+          const sensorData = {
+            pelvis:     session.streams[5] ? session.streams[5].quat.map((q: any, i: number) => ({ time: session.streams[5].t[i], quat: q })) : undefined,
+            leftThigh:  session.streams[3] ? session.streams[3].quat.map((q: any, i: number) => ({ time: session.streams[3].t[i], quat: q })) : undefined,
+            rightThigh: session.streams[1] ? session.streams[1].quat.map((q: any, i: number) => ({ time: session.streams[1].t[i], quat: q })) : undefined,
+            leftShank:  session.streams[4] ? session.streams[4].quat.map((q: any, i: number) => ({ time: session.streams[4].t[i], quat: q })) : undefined,
+            rightShank: session.streams[2] ? session.streams[2].quat.map((q: any, i: number) => ({ time: session.streams[2].t[i], quat: q })) : undefined,
+          };
+          const segmentModels = buildSegmentModel(sensorData, opts.bodyHeight_m || DEFAULT_BODY_HEIGHT_M, opts.bodyMass_kg || DEFAULT_BODY_MASS_KG);
+          result.com = analyzeCoM(segmentModels, session.streams[5]?.t || []);
+        } catch (e) {
+          console.warn(\"CoM analysis failed:\", e);
+        }
+      }
+
+      // Asymmetry
+      const romDifference_knee = Math.abs(result.knee.left.rom - result.knee.right.rom);
+      const romDifference_hip  = Math.abs(result.hip.left.rom  - result.hip.right.rom);
+      result.asymmetry = {
+        romDifference_knee,
+        romDifference_hip,
+        dominantSide_knee: romDifference_knee < 10 ? \"balanced\" : result.knee.left.rom > result.knee.right.rom ? \"left\" : \"right\",
+        dominantSide_hip:  romDifference_hip  < 10 ? \"balanced\" : result.hip.left.rom  > result.hip.right.rom  ? \"left\" : \"right\",
+      };
+
+      // Console QC
+      const timeRef = session.streams[1]?.t || session.streams[3]?.t || [];
+      const rightKneeAngles = session.streams[1] && session.streams[2] ? kneeAngleSeries(session.streams[1].quat, session.streams[2].quat) : new Float64Array(0);
+      const leftKneeAngles  = session.streams[3] && session.streams[4] ? kneeAngleSeries(session.streams[3].quat, session.streams[4].quat) : new Float64Array(0);
+      const rightKneeVel = rightKneeAngles.length && timeRef.length ? gradient(rightKneeAngles, timeRef.slice(0, rightKneeAngles.length)) : new Float64Array(0);
+      const leftKneeVel  = leftKneeAngles.length  && timeRef.length ? gradient(leftKneeAngles,  timeRef.slice(0, leftKneeAngles.length))  : new Float64Array(0);
+      const aw = detectActiveWindow(leftKneeVel, rightKneeVel, timeRef);
+      performConsoleQC(result, aw, true);
+      console.warn(\"[QC HIP]\", { L: { rom: result.hip.left.rom, peak: result.hip.left.peakVelocity }, R: { rom: result.hip.right.rom, peak: result.hip.right.peakVelocity } });
+
+      return result;
+    }
+
+    /**
+     * Create local analysis API
+     */
+    export function createLocalAnalysisApi(): AnalysisApi {
+      return {
+        async analyzeZip(
+          file: File | Buffer | string,
+          opts: AnalysisOptions = {}
+        ): Promise<AnalysisResult> {
+          const delay = opts.artificialDelayMs || 0;
+          if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+          try {
+            const session = await loadSessionFromZip(file);
+            return await runAnalysis(session, opts);
+          } catch (error) {
+            console.error(\"Local analysis failed:\", error);
+            throw new Error(`Analysis failed: ${error}`);
+          }
+        },
+
+        async analyzeSession(
+          session: import(\"../io/zipReader\").Session,
+          opts: AnalysisOptions = {}
+        ): Promise<AnalysisResult> {
+          try {
+            return await runAnalysis(session, opts);
+          } catch (error) {
+            console.error(\"Local analysis failed:\", error);
+            throw new Error(`Analysis failed: ${error}`);
+          }
+        },
+      };
+    }
+
+
+    /**
+     * Analyze knee metrics from thigh and shank quaternions
+     */
+    async function analyzeKneeMetrics(
+      thighQuats: [number, number, number, number][],
+      shankQuats: [number, number, number, number][],
+      timeSeconds: number[],
+      opts: AnalysisOptions
+    ): Promise<KneeHipMetrics> {
+      // Check for empty data
+      if (
+        !thighQuats ||
+        !shankQuats ||
+        !timeSeconds ||
+        thighQuats.length === 0 ||
+        shankQuats.length === 0 ||
+        timeSeconds.length === 0
+      ) {
+        return {
+          rom: 0,
+          maxFlexion: 0,
+          maxExtension: 0,
+          avgVelocity: 0,
+          peakVelocity: 0,
+          p95Velocity: 0,
+        };
+      }
+
+      // Align quaternion data by time
+      console.log(
+        \"alignQuaternionData - thigh:\",
+        thighQuats.length,
+        \"shank:\",
+        shankQuats.length,
+        \"time:\",
+        timeSeconds.length
+      );
+      const alignedQuats = alignQuaternionData(thighQuats, shankQuats, timeSeconds);
+      console.log(
+        \"alignedQuats - thigh:\",
+        alignedQuats.thigh.length,
+        \"shank:\",
+        alignedQuats.shank.length
+      );
+
+      // Calculate knee angle series using 3D bone-axis dot product
+      const alignedTime = timeSeconds.slice(0, alignedQuats.thigh.length);
+      const kneeDeg: number[] = [];
+      for (
+        let i = 0;
+        i < Math.min(alignedQuats.thigh.length, alignedQuats.shank.length);
+        i++
+      ) {
+        const vt = rotateVecByQuatDev(alignedQuats.thigh[i], AXIS_DEV);
+        const vs = rotateVecByQuatDev(alignedQuats.shank[i], AXIS_DEV);
+        const vtN = Math.hypot(vt[0], vt[1], vt[2]);
+        const vsN = Math.hypot(vs[0], vs[1], vs[2]);
+        const dot = Math.max(
+          -1,
+          Math.min(1, (vt[0] * vs[0] + vt[1] * vs[1] + vt[2] * vs[2]) / (vtN * vsN))
+        );
+        kneeDeg.push(Math.acos(dot) * (180 / Math.PI));
+      }
+      const kneeBase = (() => {
+        let s = 0,
+          c = 0;
+        for (let i = 0; i < kneeDeg.length; i++) {
+          if (alignedTime[i] <= 1.0) {
+            s += kneeDeg[i];
+            c++;
+          }
+        }
+        return c ? s / c : 0;
+      })();
+      const kneeRel = kneeDeg.map((v) => v - kneeBase);
+      const kneeVelArr = gradientSecondsDev(kneeRel, alignedTime);
+      const adjustedAngles = new Float64Array(kneeRel);
+      const kneeVel = new Float64Array(kneeVelArr);
+      const aw = detectActiveWindow(kneeVel, kneeVel, alignedTime);
+      const aWin = adjustedAngles.slice(aw.tOn, aw.tOff + 1);
+      const tWin = alignedTime.slice(aw.tOn, aw.tOff + 1);
+      // eslint-disable-next-line no-console
+      console.warn(\"QC KNEE\", { rom: rom(aWin) });
+
+      // Calculate metrics over active window
+      const romValue = rom(aWin);
+      const { maxFlexion, maxExtension } = maxFlexExt(aWin);
+      const avgVel = avgVelocity(aWin, tWin);
+      const peakVel = peakVelocity(aWin, tWin);
+      const p95Vel = p95Velocity(aWin, tWin);
+      const repetitions = countRepsSafe(aWin, tWin, romValue);
+
+      return {
+        rom: romValue,
+        maxFlexion,
+        maxExtension,
+        avgVelocity: avgVel,
+        peakVelocity: peakVel,
+        p95Velocity: p95Vel,
+        repetitions,
+      };
+    }
+
+    /**
+     * Analyze hip metrics from pelvis and thigh quaternions
+     */
+    async function analyzeHipMetrics(
+      pelvisQuats: [number, number, number, number][],
+      thighQuats: [number, number, number, number][],
+      timeSeconds: number[],
+      opts: AnalysisOptions
+    ): Promise<KneeHipMetrics> {
+      // Check for empty data
+      if (
+        !pelvisQuats ||
+        !thighQuats ||
+        !timeSeconds ||
+        pelvisQuats.length === 0 ||
+        thighQuats.length === 0 ||
+        timeSeconds.length === 0
+      ) {
+        return {
+          rom: 0,
+          maxFlexion: 0,
+          maxExtension: 0,
+          avgVelocity: 0,
+          peakVelocity: 0,
+          p95Velocity: 0,
+        };
+      }
+
+      // Align quaternion data by time
+      const alignedQuats = alignHipQuaternionData(
+        pelvisQuats,
+        thighQuats,
+        timeSeconds
+      );
+
+      const alignedTime = timeSeconds.slice(0, alignedQuats.thigh.length);
+
+      // Get hip angle series (baseline-subtracted, relative to neutral position)
+      const { angles: hipAngles } = hipFlexSeriesWithROM(
+        alignedQuats.pelvis,
+        alignedQuats.thigh
+      );
+
+      const hipAnglesArray = Array.from(hipAngles);
+
+      // Find actual min/max from the baseline-relative angle series
+      let actualMin = 1e9,
+        actualMax = -1e9;
+      for (let i = 0; i < hipAnglesArray.length; i++) {
+        if (hipAnglesArray[i] < actualMin) actualMin = hipAnglesArray[i];
+        if (hipAnglesArray[i] > actualMax) actualMax = hipAnglesArray[i];
+      }
+
+      // Angles are signed (thighDisplacement - pelvisDisplacement).
+      // actualMax = peak flexion above neutral, actualMin = most extended below neutral.
+      // ROM = total excursion from lowest to highest point.
+      const maxFlexion  = Math.max(0, actualMax);          // peak above neutral
+      const maxExtension = Math.max(0, -actualMin);        // depth below neutral (positive value)
+      const romValue = Math.max(0, actualMax - actualMin); // total range
+
+      // Velocities: Use the gradient function from metrics.ts which handles time correctly
+      const hipVel = gradientSecondsDev(hipAnglesArray, alignedTime);
+
+      // Use gradient from metrics.ts which properly handles time in seconds
+      const velocities = gradient(hipAngles, alignedTime);
+      const absVelocities = Array.from(velocities).map((v) => Math.abs(v));
+
+      // Calculate velocities properly
+      const avgVelocityVal =
+        absVelocities.reduce((a, b) => a + b, 0) / absVelocities.length || 0;
+      const peakVelocityVal = Math.max(...absVelocities, 0);
+      const sortedVelocities = [...absVelocities].sort((a, b) => a - b);
+      const p95Index = Math.floor(sortedVelocities.length * 0.95);
+      const p95VelocityVal = sortedVelocities[p95Index] || 0;
+
+      // Calculate abduction and rotation angles
+      const abductionAngles = hipAbductionSeries(
+        alignedQuats.pelvis,
+        alignedQuats.thigh
+      );
+      const rotationAngles = hipRotationSeries(
+        alignedQuats.pelvis,
+        alignedQuats.thigh
+      );
+
+      // Calculate max abduction and rotation (absolute values)
+      const abductionArray = Array.from(abductionAngles);
+      const rotationArray = Array.from(rotationAngles);
+      const maxAbduction =
+        abductionArray.length > 0
+          ? Math.max(...abductionArray.map((a) => Math.abs(a)))
+          : 0;
+      const maxRotation =
+        rotationArray.length > 0
+          ? Math.max(...rotationArray.map((a) => Math.abs(a)))
+          : 0;
+
+      console.warn(\"[HIP FINAL - Pelvis Frame]\", {
+        romValue,
+        maxFlexion,
+        maxExtension,
+        maxAbduction,
+        maxRotation,
+        actualMin,
+        actualMax,
+        calculatedROM: actualMax - actualMin,
+        range: `${actualMin.toFixed(1)}° to ${actualMax.toFixed(1)}°`,
+        velocities: {
+          avg: avgVelocityVal,
+          peak: peakVelocityVal,
+          p95: p95VelocityVal,
+        },
+      });
+
+      return {
+        rom: romValue,
+        maxFlexion,
+        maxExtension,
+        maxAbduction,
+        maxRotation,
+        avgVelocity: avgVelocityVal,
+        peakVelocity: peakVelocityVal,
+        p95Velocity: p95VelocityVal,
+        repetitions: 0, // Simplificado
+      };
+    }
+
+    // removed per-cycle CoM helper; using analyzeCoM directly
+
+    /**
+     * Align quaternion data by time for knee analysis
+     */
+    function alignQuaternionData(
+      thighQuats: [number, number, number, number][],
+      shankQuats: [number, number, number, number][],
+      timeSeconds: number[]
+    ): {
+      thigh: [number, number, number, number][];
+      shank: [number, number, number, number][];
+    } {
+      const minLength = Math.min(
+        thighQuats.length,
+        shankQuats.length,
+        timeSeconds.length
+      );
+
+      return {
+        thigh: thighQuats.slice(0, minLength),
+        shank: shankQuats.slice(0, minLength),
+      };
+    }
+
+
+    function alignHipQuaternionData(
+      pelvisQuats: [number, number, number, number][],
+      thighQuats: [number, number, number, number][],
+      timeSeconds: number[]
+    ): {
+      pelvis: [number, number, number, number][];
+      thigh: [number, number, number, number][];
+    } {
+      const minLength = Math.min(
+        pelvisQuats.length,
+        thighQuats.length,
+        timeSeconds.length
+      );
+
+      return {
+        pelvis: pelvisQuats.slice(0, minLength),
+        thigh: thighQuats.slice(0, minLength),
+      };
+    }
+
+    // removed repetition-based dominant side; ROM-only logic implemented inline
+
+    /**
+     * Create a mock response that mimics external API format
+     */
+    export function createMockApiResponse(result: AnalysisResult): any {
+      return {
+        success: true,
+        message: \"Analysis completed successfully using local engine\",
+        result: {
+          knee: {
+            left: result.knee.left,
+            right: result.knee.right,
+          },
+          hip: {
+            left: result.hip.left,
+            right: result.hip.right,
+          },
+          com: result.com,
+          asymmetry: result.asymmetry,
+          missingSensors: result.missingSensors,
+        },
+        analysis_type: \"local_engine\",
+        timestamp: new Date().toISOString(),
+      };
+    }
+
+    // Export the default instance
+    export const localAnalysisApi = createLocalAnalysisApi();
+    "
+
+      401 |
+      402 |       hardcodedPatterns.forEach((pattern) => {
+    > 403 |         expect(sourceCode).not.toMatch(pattern);
+          |                                ^
+      404 |       });
+      405 |     });
+      406 |   });
+
+      at toMatch (app/services/__tests__/localAnalysisApi.test.ts:403:32)
+          at Array.forEach (<anonymous>)
+      at Object.forEach (app/services/__tests__/localAnalysisApi.test.ts:402:25)
+
+Test Suites: 6 failed, 6 total
+Tests:       16 failed, 41 passed, 57 total
+Snapshots:   0 total
+Time:        3.723 s
+Ran all test suites.
