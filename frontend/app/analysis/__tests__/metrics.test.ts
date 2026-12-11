@@ -98,8 +98,9 @@ describe("Metrics", () => {
       }
 
       const result = countPeaks(new Float64Array(angles), timeSeconds, {
-        thresholdDeg: 15,
-        minPeakDistanceSec: 0.6,
+        minDist: 1, // seconds
+        ampThreshAbs: 1, // degrees
+        ampThreshFrac: 1 // fraction of total ROM
       });
 
       expect(result).toBeGreaterThanOrEqual(4);
@@ -111,8 +112,9 @@ describe("Metrics", () => {
       const timeSeconds = [0, 1, 2, 3, 4];
 
       const result = countPeaks(angles, timeSeconds, {
-        thresholdDeg: 15,
-        minPeakDistanceSec: 0.6,
+        minDist: 1, // seconds
+        ampThreshAbs: 1, // degrees
+        ampThreshFrac: 1 // fraction of total ROM
       });
 
       expect(result).toBe(2); // Should find 2 peaks, not the valley
@@ -216,8 +218,9 @@ describe("Metrics", () => {
       }
 
       const result = countPeaks(new Float64Array(angles), timeSeconds, {
-        thresholdDeg: 15,
-        minPeakDistanceSec: 0.6,
+        minDist: 1, // seconds
+        ampThreshAbs: 1, // degrees
+        ampThreshFrac: 1 // fraction of total ROM
       });
 
       expect(result).toBeGreaterThanOrEqual(4);
