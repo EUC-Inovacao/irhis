@@ -34,8 +34,8 @@ const PatientProgressGraphs: React.FC<PatientProgressGraphsProps> = ({
             .slice()
             .sort(
               (a, b) =>
-                new Date(a.startTime).getTime() -
-                new Date(b.startTime).getTime()
+              new Date(a.performedAt ?? a.timeCreated).getTime() -
+              new Date(b.performedAt ?? b.timeCreated).getTime()
             )
         );
         setHasMetrics(
