@@ -48,7 +48,7 @@ const PatientListScreen = ({ navigation }: any) => {
   }, [searchQuery]);
 
   useEffect(() => {
-    fetchPatients({ search: debouncedSearch } as any);
+    fetchPatients();
   }, [debouncedSearch, fetchPatients]);
 
   const getProgress = (patientId: string) => {
