@@ -454,11 +454,8 @@ export async function createSessionFromAnalysisResult(
   // exercise can be done again the next day.
   try {
     const session = await createSessionWithMetrics(patientId, {
-      patientId,
       exerciseTypeId,
       exerciseDescription: exerciseName,
-      startTime: startTime.toISOString(),
-      endTime: endTime.toISOString(),
       repetitions: reps,
       metricsPerJoint: metricsPerJoint.length > 0 ? metricsPerJoint : undefined,
       metrics: metricsPerJoint.length === 0 ? {
