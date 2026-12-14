@@ -329,7 +329,7 @@ const PatientDetailScreen = ({ route, navigation }: any) => {
         </View>
         <View style={styles.sessionInfo}>
           <Text
-            style={[styles.sessionTitle, { color: colors.text }]}
+            style={[styles.sectionTitle, { color: colors.text }]}
             numberOfLines={1}
           >
             {session.exerciseType || t("patientDetail.sessionFallback")}
