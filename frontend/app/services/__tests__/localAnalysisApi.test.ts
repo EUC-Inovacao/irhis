@@ -112,9 +112,9 @@ ${generateSyntheticData()
       (require("jszip") as any).loadAsync.mockResolvedValue(mockZip);
 
       const result = await localAnalysisApi.analyzeZip("mock-zip-content", {
-        bodyHeight_m: 1.7,
-        bodyMass_kg: 60,
-        artificialDelayMs: 350,
+        thresholdAngleDeg: 18,
+        minPeakDistanceSec: 0.6,
+        artificialDelayMs: 0,
       });
 
       // Verify basic structure
@@ -163,9 +163,9 @@ ${generateSyntheticData()
       (require("jszip") as any).loadAsync.mockResolvedValue(mockZip);
 
       const result = await localAnalysisApi.analyzeZip("mock-zip-content", {
-        bodyHeight_m: 1.7,
-        bodyMass_kg: 60,
-        artificialDelayMs: 350,
+        thresholdAngleDeg: 15,
+        minPeakDistanceSec: 0.6,
+        artificialDelayMs: 0,
       });
 
       // Should detect approximately 5 cycles (allowing for some variation)
