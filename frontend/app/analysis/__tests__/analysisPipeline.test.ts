@@ -57,7 +57,10 @@ describe("Analysis Pipeline", () => {
       const angles = baselineSubtract(rawAngles, timeSeconds, 1.0);
 
       // Calculate metrics
-      const repetitions = countPeaks(angles, timeSeconds, { thresholdDeg: 15 });
+      const repetitions = countPeaks(angles, timeSeconds, {
+        minDist: 0.6, // seconds
+        ampThreshAbs: 15, // degrees
+      });
       const avgVel = avgVelocity(angles, timeSeconds);
 
       // Expectations
