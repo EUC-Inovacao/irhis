@@ -39,6 +39,8 @@ import { getCurrentExercise } from "@services/exerciseAssignmentService";
 import { createSessionFromAnalysisResult } from "@services/sessionService";
 import { getPatientBodyMeasurements } from "@services/patientService";
 import { useTranslation } from "react-i18next";
+import type { StackNavigationProp } from "@react-navigation/stack";
+import type { RootStackParamList } from "../types";
 
 interface SensorData {
   Quat_W?: number;
@@ -62,7 +64,7 @@ const MovellaScreen = () => {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const { user } = useAuth();
-  const navigation = useNavigation();
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const { patients, fetchAssignedExercises, fetchPatients } = usePatients();
   const [currentFile, setCurrentFile] = useState<string | null>(null);
   const [currentFrame, setCurrentFrame] = useState(0);
@@ -171,7 +173,7 @@ const MovellaScreen = () => {
   };
 
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
 
     if (isPlaying && maxFramesValue > 0) {
       interval = setInterval(() => {

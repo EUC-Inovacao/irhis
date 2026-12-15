@@ -40,7 +40,7 @@ export class RealtimeDataService {
   private bleService: MovellaBleService;
   private sessionData: RealtimeSessionData | null = null;
   private dataBuffer: Map<DeviceTag, MeasurementData[]> = new Map();
-  private alignmentInterval: NodeJS.Timeout | null = null;
+  private alignmentInterval: ReturnType<typeof setInterval> | null = null;
   private onDataCallback?: (data: RealtimeSessionData) => void;
 
   constructor() {

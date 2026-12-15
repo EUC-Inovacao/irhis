@@ -597,7 +597,9 @@ const calculateAsymmetryMetrics = (leftKnee: any, rightKnee: any) => {
 };
 
 // Calculate center of mass distribution
-const calculateCenterOfMass = (mappedData: MappedSensorData) => {
+const calculateCenterOfMass = (
+  mappedData: MappedSensorData
+): PerKneeAnalysisResult["centerOfMass"] => {
   const leftWeightDistribution: number[] = [];
   const rightWeightDistribution: number[] = [];
 

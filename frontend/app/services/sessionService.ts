@@ -63,14 +63,18 @@ function toNum(v: unknown): number | null {
 
 function mapMetricRow(m: MetricRow) {
   const raw = m as Record<string, unknown>;
+
+  const joint = m.Joint ?? raw.Joint ?? raw.joint;
+  const side = m.Side ?? raw.Side ?? raw.side;
+
   return {
     Repetitions: toNum(m.Repetitions ?? raw.Repetitions) ?? m.Repetitions ?? null,
     AvgROM: toNum(m.AvgROM ?? raw.AvgROM ?? raw.avgROM) ?? null,
     MinROM: toNum(m.MinROM ?? raw.MinROM ?? raw.minROM ?? m.MaxExtension ?? raw.MaxExtension) ?? null,
     MaxROM: toNum(m.MaxROM ?? raw.MaxROM ?? raw.maxROM ?? m.MaxFlexion ?? raw.MaxFlexion) ?? null,
     AvgVelocity: toNum(m.AvgVelocity ?? raw.AvgVelocity ?? raw.avgVelocity) ?? null,
-    Joint: (m.Joint ?? raw.Joint ?? raw.joint) ?? null,
-    Side: (m.Side ?? raw.Side ?? raw.side) ?? null,
+    Joint: (joint) == null ? null : String(joint),
+    Side: (side) == null ? null : String(side),
     MinVelocity: toNum(m.MinVelocity ?? raw.MinVelocity ?? raw.minVelocity) ?? null,
     MaxVelocity: toNum(m.MaxVelocity ?? raw.MaxVelocity ?? raw.maxVelocity) ?? null,
     P95Velocity: toNum(m.P95Velocity ?? raw.P95Velocity ?? raw.p95Velocity) ?? null,

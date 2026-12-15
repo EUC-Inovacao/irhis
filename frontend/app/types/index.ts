@@ -34,7 +34,7 @@ export interface SessionMetric {
   MinROM?: number;
   MaxROM?: number;
   AvgROM?: number;
-  CenterMassDisplacement?: string;
+  CenterMassDisplacement?: number;
   TimeCreated?: string;
 }
 

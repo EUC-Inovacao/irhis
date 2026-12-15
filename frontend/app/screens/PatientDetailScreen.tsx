@@ -24,7 +24,6 @@ import * as DocumentPicker from "expo-document-picker";
 import movementService from "@services/movementService";
 import * as patientService from "@services/patientService";
 import AssignedExercisesCard from "@components/AssignedExercisesCard";
-import MovementAnalysisCard from "@components/MovementAnalysisCard";
 import PatientFeedbackSection from "@components/PatientFeedbackSection";
 import PatientProgressGraphs from "@components/PatientProgressGraphs";
 import { useTranslation } from "react-i18next";
@@ -478,8 +477,6 @@ const PatientDetailScreen = ({ route, navigation }: any) => {
               .map((feedback, index) => renderFeedbackItem(feedback, index))}
           </View>
         )}
-
-        <MovementAnalysisCard patientId={patientData.id} />
 
         {selectedExercise && role === "doctor" && (
           <View style={[styles.section, { backgroundColor: colors.card }]}>
