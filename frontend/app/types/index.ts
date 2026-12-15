@@ -57,6 +57,8 @@ export interface Session {
   repetitions?: number | null;
   duration?: string | null;
   timeCreated: string;
+  /** When the exercise was actually recorded (time of its metrics), if known. */
+  performedAt?: string;
   metrics?: SessionMetric[];
   feedback?: SessionFeedback[];
 }
@@ -266,6 +268,11 @@ export type RootStackParamList = {
   BleConnection: { patientId?: string; exerciseTypeId?: string; exerciseName?: string } | undefined;
   /** Sensors screen opened on top of the recording screen (same screen as the Sensors tab). */
   SensorSetup: undefined;
+  /** Clinician screen to register a sensor kit (writes kit + position names to the sensors). */
+  RegisterKit: undefined;
+  GuidedConnect: undefined;
+  PatientHistory: { patientId?: string } | undefined;
+  GuidedExercise: { exerciseKey: string };
   
   ExerciseDetail: { exercise: any };
   ExerciseHistory: undefined;

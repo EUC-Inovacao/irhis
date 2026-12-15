@@ -113,11 +113,35 @@ export interface BleServiceCallbacks {
   onSensorDiscovered?: (sensor: MovellaSensor) => void;
   onSensorConnected?: (sensorId: string) => void;
   onSensorDisconnected?: (sensorId: string) => void;
+  /** The link dropped without the app asking (sensor off, out of range). Fired after onSensorDisconnected. */
+  onSensorConnectionLost?: (sensorId: string) => void;
   onMeasurementData?: (sensorId: string, data: MeasurementData) => void;
   onFusionMeasurementData?: (sensorId: string, data: FusionMeasurementData) => void;
   onBatteryLevel?: (sensorId: string, level: number) => void;
   onError?: (error: Error) => void;
 }
+
+/**
+ * Clean a device tag read from a sensor: drop non-printable bytes (padding, zero
+ * bytes, length/ack bytes) and surrounding spaces. Mirrors cleanSensorTag() in
+ * sensorTags.ts (kept local to avoid a circular import).
+ */
+function cleanTagBytesText(text: string): string {
+  return text.replace(/[^\x20-\x7E]/g, "").trim();
+}
+
+/**
+ * True when an advertised name looks like a registered sensor ("<kit>-<code>",
+ * see sensorTags.ts). Registered sensors advertise that name instead of
+ * "Movella DOT", so the scan filter must accept it. Kept local (no import of
+ * sensorTags.ts) to avoid a circular import.
+ */
+function looksLikeRegisteredName(name: string): boolean {
+  return /^[\x20-\x7E]{1,13}-(RTHIGH|RSHANK|LTHIGH|LSHANK|PELVIS|RT|RS|LT|LS|PV)$/i.test(name.trim());
+}
+
+/** Max time for one BLE connection attempt. */
+const CONNECT_TIMEOUT_MS = 15000;
 
 /**
  * Convert Uint8Array to hex string for logging
@@ -227,6 +251,7 @@ export class MovellaBleService {
     onSensorDiscovered: (sensor) => this.emit("onSensorDiscovered", sensor),
     onSensorConnected: (sensorId) => this.emit("onSensorConnected", sensorId),
     onSensorDisconnected: (sensorId) => this.emit("onSensorDisconnected", sensorId),
+    onSensorConnectionLost: (sensorId) => this.emit("onSensorConnectionLost", sensorId),
     onMeasurementData: (sensorId, data) => this.emit("onMeasurementData", sensorId, data),
     onFusionMeasurementData: (sensorId, data) => this.emit("onFusionMeasurementData", sensorId, data),
     onBatteryLevel: (sensorId, level) => this.emit("onBatteryLevel", sensorId, level),
@@ -248,6 +273,9 @@ export class MovellaBleService {
     }
   }
   private isScanning = false;
+  private scanStopTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Last time a known, disconnected sensor was reported as seen again. */
+  private lastSeenReported: Map<string, number> = new Map();
   private isInitialized = false;
 
   // BLE Manager instance (react-native-ble-plx)
@@ -265,6 +293,14 @@ export class MovellaBleService {
   private messageSubscriptions: Map<string, any> = new Map();
   // Pending resolvers for hardware tag requests
   private hardwareTagResolvers: Map<string, (tag: string | null) => void> = new Map();
+  /** onDisconnected subscription per connected sensor (detects dropped links). */
+  private disconnectSubscriptions: Map<string, any> = new Map();
+  /** Sensors the app disconnected on purpose; their disconnect is not a "lost" link. */
+  private intentionalDisconnects: Set<string> = new Set();
+  /** Sensors currently streaming, with their payload mode. */
+  private activeMeasurements: Map<string, PayloadMode> = new Map();
+  /** Sensors that were streaming when their link dropped (can be resumed after reconnecting). */
+  private interruptedMeasurements: Map<string, PayloadMode> = new Map();
 
   /**
    * Reset BLE service state: stop measurements, disconnect, clear caches
@@ -286,6 +322,11 @@ export class MovellaBleService {
     }
 
     const sensors = Array.from(this.sensors.values());
+    sensors.forEach((s) => this.intentionalDisconnects.add(s.id));
+    this.disconnectSubscriptions.forEach((sub) => {
+      try { sub.remove(); } catch (_) { /* already invalid */ }
+    });
+    this.disconnectSubscriptions.clear();
 
     // Stop measurement and disconnect devices sequentially (Android BLE struggles with concurrent ops)
     for (let i = 0; i < sensors.length; i++) {
@@ -325,6 +366,8 @@ export class MovellaBleService {
     this.hardwareTagResolvers.clear();
     this.deviceCache.clear();
     this.stoppingSensors.clear();
+    this.activeMeasurements.clear();
+    this.interruptedMeasurements.clear();
     this.sensors.clear();
     this.scanSubscription = null;
 
@@ -550,10 +593,13 @@ export class MovellaBleService {
    */
   private handleDiscoveredDevice(device: Device): void {
     const id = device.id;
-    const name = device.name || device.localName || '';
+    // Prefer the advertised name: iOS caches device.name, so a renamed
+    // (registered) sensor can keep showing its old name there.
+    const name = device.localName || device.name || '';
     
-    // Filter for Movella DOT devices
+    // Filter for Movella DOT devices (default names, registered names, Xsens MAC prefix)
     const isMovellaDot = 
+      looksLikeRegisteredName(name) ||
       name.toLowerCase().includes('movella') ||
       name.toLowerCase().includes('xsens') ||
       name.toLowerCase().includes('dot') ||
@@ -569,6 +615,15 @@ export class MovellaBleService {
       if (existingSensor && name && name !== existingSensor.name) {
         existingSensor.name = name;
         this.sensors.set(id, existingSensor);
+      }
+      // A known sensor advertising again while disconnected is available to
+      // (re)connect: report it, at most every few seconds per sensor.
+      if (existingSensor && !existingSensor.connected) {
+        const now = Date.now();
+        if (now - (this.lastSeenReported.get(id) ?? 0) > 3000) {
+          this.lastSeenReported.set(id, now);
+          this.callbacks.onSensorDiscovered?.(existingSensor);
+        }
       }
       return;
     }
@@ -659,7 +714,7 @@ export class MovellaBleService {
    * Start scanning for Movella DOT sensors (react-native-ble-plx)
    * Filters by device name "Movella DOT" or "Xsens Dot" and MAC address range D4:22:CD:XX:XX:XX
    */
-  async startScanning(): Promise<void> {
+  async startScanning(durationMs: number = 10000): Promise<void> {
     console.log("🔍 [BLE] startScanning() called");
     console.log("🔍 [BLE] isAvailable():", this.isAvailable());
     console.log("🔍 [BLE] isInitialized:", this.isInitialized);
@@ -730,12 +785,14 @@ export class MovellaBleService {
 
       console.log("✅ [BLE] Scan started successfully!");
       
-      // Auto-stop after 10 seconds
-      setTimeout(() => {
+      // Auto-stop after durationMs (a newer scan replaces this timer)
+      if (this.scanStopTimer) clearTimeout(this.scanStopTimer);
+      this.scanStopTimer = setTimeout(() => {
+        this.scanStopTimer = null;
         if (this.isScanning) {
           this.stopScanning().catch(console.error);
         }
-      }, 10000);
+      }, durationMs);
     } catch (error) {
       this.isScanning = false;
       const err = error instanceof Error ? error : new Error(String(error));
@@ -783,16 +840,19 @@ export class MovellaBleService {
       return;
     }
 
+    this.intentionalDisconnects.delete(sensorId);
+
     try {
-      // Get device from cache (stored during scan)
-      const bleDevice = this.deviceCache.get(sensorId);
-      if (!bleDevice) {
-        throw new Error(`Device ${sensorId} not found in cache. Please scan first.`);
-      }
-      
-      // Connect to device
+      // Device from the scan cache; without it (e.g. after a manual disconnect on
+      // Android) connect by id, which works for sensors seen before.
+      let bleDevice = this.deviceCache.get(sensorId);
       console.log(`🔍 [BLE] Connecting to device ${sensorId}...`);
-      await bleDevice.connect();
+      if (bleDevice) {
+        await bleDevice.connect({ timeout: CONNECT_TIMEOUT_MS });
+      } else {
+        bleDevice = await this.bleManager.connectToDevice(sensorId, { timeout: CONNECT_TIMEOUT_MS });
+        this.deviceCache.set(sensorId, bleDevice);
+      }
       
       // Wait a bit for connection to stabilize
       await new Promise(resolve => setTimeout(resolve, 500));
@@ -803,12 +863,20 @@ export class MovellaBleService {
       
       sensor.connected = true;
       this.sensors.set(sensorId, sensor);
+      this.watchConnection(sensorId, bleDevice);
       
       // Read device info and battery level
       try {
         await this.readDeviceInfo(sensorId);
         await this.readBatteryLevel(sensorId);
-        await this.requestHardwareTag(sensorId);
+        const hardwareTag = await this.requestHardwareTag(sensorId);
+        if (!hardwareTag) {
+          const control = await this.readDeviceControl(sensorId);
+          if (control?.tag) {
+            sensor.hardwareDeviceTag = control.tag;
+            this.sensors.set(sensorId, sensor);
+          }
+        }
       } catch (error) {
         console.warn(`⚠️ [BLE] Could not read device info/battery for ${sensorId}:`, error);
       }
@@ -833,6 +901,13 @@ export class MovellaBleService {
     if (!sensor || !sensor.connected) return;
 
     const device = this.deviceCache.get(sensorId);
+    this.intentionalDisconnects.add(sensorId);
+    this.interruptedMeasurements.delete(sensorId);
+    const disconnectSub = this.disconnectSubscriptions.get(sensorId);
+    if (disconnectSub) {
+      try { disconnectSub.remove(); } catch (_) { /* already invalid */ }
+      this.disconnectSubscriptions.delete(sensorId);
+    }
 
     try {
       if (Platform.OS === "android") {
@@ -1044,7 +1119,8 @@ export class MovellaBleService {
           }
 
           if (tagBytes) {
-            const tag = String.fromCharCode(...Array.from(tagBytes)).replace(/\0+$/, '');
+            const tag = cleanTagBytesText(String.fromCharCode(...Array.from(tagBytes)));
+            console.log(`🔍 [BLE] Raw tag bytes for ${sensorId}: ${bufferToHex(tagBytes, 20)}`);
             console.log(`✅ [BLE] Hardware device tag for ${sensorId}: ${tag}`);
 
             const sensor = this.sensors.get(sensorId);
@@ -1138,77 +1214,177 @@ export class MovellaBleService {
   }
 
   /**
-   * Configure device settings (react-native-ble-plx)
+   * Write the Device Control characteristic (Movella DOT BLE spec, Table 7).
+   *
+   * 32-byte layout:
+   *   [0]     visit index bitmask: b0 identify, b1 power off, b2 power-saving timeouts,
+   *           b3 tag name, b4 output rate, b5 filter profile (only flagged fields are applied)
+   *   [1]     identify (0x01 = blink the LED)
+   *   [2]     power off / power-on options
+   *   [3..6]  power-saving timeout X min, X sec (advertising), Y min, Y sec (connected)
+   *   [7]     tag name length (0..16)
+   *   [8..23] tag name
+   *   [24..25] output rate (Hz, little-endian)
+   *   [26]    filter profile index
+   *   [27..31] reserved
    */
   async configureDevice(
     sensorId: string,
     options: {
+      identify?: boolean; // blink the sensor LED (about 10 s)
+      deviceTag?: string; // name stored on the sensor, max 16 ASCII characters
       outputRate?: number; // Hz: 1, 4, 10, 12, 15, 20, 30, 60, 120
       filterProfile?: number; // 0 = General, 1 = Dynamic
-      deviceTag?: string; // Max 16 characters
+      powerSaving?: {
+        advertisingMinutes: number; // 0..30 (0 disables), default 10
+        advertisingSeconds?: number; // 0..60, default 0
+        connectedMinutes: number; // 0..30 (0 disables), default 30
+        connectedSeconds?: number; // 0..60, default 0
+      };
     }
   ): Promise<void> {
-    if (!this.isAvailable() || !this.bleManager) return;
+    if (!this.isAvailable() || !this.bleManager) {
+      throw new Error("BLE not available");
+    }
 
     const device = this.deviceCache.get(sensorId);
     if (!device) {
-      console.warn(`Device ${sensorId} not found in cache`);
-      return;
+      throw new Error(`Device ${sensorId} not found in cache`);
     }
 
+    const buffer = new Uint8Array(32);
+    let visit = 0;
+
+    if (options.identify) {
+      visit |= 0x01;
+      buffer[1] = 0x01;
+    }
+
+    if (options.powerSaving) {
+      const clamp = (v: number | undefined, max: number) =>
+        Math.min(Math.max(Math.round(v ?? 0), 0), max);
+      visit |= 0x04;
+      buffer[3] = clamp(options.powerSaving.advertisingMinutes, 30);
+      buffer[4] = clamp(options.powerSaving.advertisingSeconds, 60);
+      buffer[5] = clamp(options.powerSaving.connectedMinutes, 30);
+      buffer[6] = clamp(options.powerSaving.connectedSeconds, 60);
+    }
+
+    if (options.deviceTag !== undefined) {
+      const tag = options.deviceTag;
+      if (!/^[\x20-\x7E]{1,16}$/.test(tag) || /[\/\\:,]/.test(tag)) {
+        throw new Error(`Invalid sensor name "${tag}": use 1-16 plain characters without / \\ : ,`);
+      }
+      const tagBytes = new TextEncoder().encode(tag);
+      visit |= 0x08;
+      buffer[7] = tagBytes.length;
+      buffer.set(tagBytes, 8);
+    }
+
+    if (options.outputRate !== undefined) {
+      const rate = Math.min(Math.max(Math.round(options.outputRate), 1), 120);
+      visit |= 0x10;
+      buffer[24] = rate & 0xff;
+      buffer[25] = (rate >> 8) & 0xff;
+    }
+
+    if (options.filterProfile !== undefined) {
+      visit |= 0x20;
+      buffer[26] = options.filterProfile & 0xff;
+    }
+
+    if (visit === 0) return; // nothing to change
+    buffer[0] = visit;
+
     try {
-      const serviceUUID = getFullUuid(CONFIGURATION_SERVICE_UUID);
-      const charUUID = getFullUuid(DEVICE_CONTROL_CHAR_UUID);
-      
-      // Build 32-byte configuration buffer
-      const buffer = new Uint8Array(32);
-      let offset = 0;
-      
-      // Visit Index (bitmask)
-      if (options.outputRate !== undefined || options.filterProfile !== undefined || options.deviceTag !== undefined) {
-        buffer[offset++] = 0x30; // Enable bits for output rate, filter profile, and tag
-      }
-      
-      // Power off/power saving (skip)
-      offset += 2;
-      
-      // Device Tag
-      if (options.deviceTag) {
-        const tagBytes = new TextEncoder().encode(options.deviceTag);
-        buffer[offset++] = Math.min(tagBytes.length, 16);
-        buffer.set(tagBytes.slice(0, 16), offset);
-        offset += 16;
-      } else {
-        offset += 17; // Skip tag length + tag
-      }
-      
-      // Output Rate (2 bytes, little-endian)
-      if (options.outputRate !== undefined) {
-        const rate = Math.min(Math.max(options.outputRate, 1), 120);
-        buffer[offset] = rate & 0xff;
-        buffer[offset + 1] = (rate >> 8) & 0xff;
-        offset += 2;
-      } else {
-        offset += 2;
-      }
-      
-      // Filter Profile Index (1 byte)
-      if (options.filterProfile !== undefined) {
-        buffer[offset++] = options.filterProfile;
-      }
-      
-      // Write configuration
-      const base64Value = uint8ArrayToBase64(buffer);
       await device.writeCharacteristicWithResponseForService(
-        serviceUUID,
-        charUUID,
-        base64Value
+        getFullUuid(CONFIGURATION_SERVICE_UUID),
+        getFullUuid(DEVICE_CONTROL_CHAR_UUID),
+        uint8ArrayToBase64(buffer)
       );
-      
-      console.log(`✅ [BLE] Configured device ${sensorId}`);
+      console.log(`✅ [BLE] Configured device ${sensorId} (visit=0x${visit.toString(16)})`);
     } catch (error) {
       console.error(`❌ [BLE] Error configuring device ${sensorId}:`, error);
       throw error;
+    }
+  }
+
+  /**
+   * Make the sensor's LED blink (about 10 seconds) so it can be found physically.
+   */
+  async identifySensor(sensorId: string): Promise<void> {
+    await this.configureDevice(sensorId, { identify: true });
+  }
+
+  /**
+   * Store a name on the sensor (persists across power cycles) and read it back.
+   * Returns the name the sensor reports afterwards.
+   */
+  async writeHardwareTag(sensorId: string, tag: string): Promise<string | null> {
+    await this.configureDevice(sensorId, { deviceTag: tag });
+
+    // Read back directly from the Device Control characteristic (retry briefly while
+    // the sensor applies the setting), falling back to the message-service request.
+    let stored: string | null = null;
+    for (let attempt = 0; attempt < 3 && stored !== tag; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 300 + attempt * 300));
+      stored = (await this.readDeviceControl(sensorId))?.tag ?? null;
+    }
+    if (stored !== tag) {
+      stored = (await this.requestHardwareTag(sensorId)) ?? stored;
+    }
+
+    if (stored) {
+      const sensor = this.sensors.get(sensorId);
+      if (sensor) {
+        sensor.hardwareDeviceTag = stored;
+        this.sensors.set(sensorId, sensor);
+      }
+    }
+    if (stored !== tag) {
+      console.warn(`⚠️ [BLE] Sensor ${sensorId} reports tag "${stored}" after writing "${tag}"`);
+    }
+    return stored;
+  }
+
+  /**
+   * Read the Device Control characteristic (0x1002, spec Table 7): stored tag name,
+   * output rate, filter profile and power-saving timeouts. Returns null if it cannot be read.
+   */
+  async readDeviceControl(sensorId: string): Promise<{
+    tag: string;
+    outputRate: number;
+    filterProfile: number;
+    powerSaving: { advertisingMinutes: number; advertisingSeconds: number; connectedMinutes: number; connectedSeconds: number };
+  } | null> {
+    if (!this.isAvailable() || !this.bleManager) return null;
+    const device = this.deviceCache.get(sensorId);
+    if (!device) return null;
+    try {
+      const characteristic = await device.readCharacteristicForService(
+        getFullUuid(CONFIGURATION_SERVICE_UUID),
+        getFullUuid(DEVICE_CONTROL_CHAR_UUID)
+      );
+      if (!characteristic?.value) return null;
+      const bytes = base64ToUint8Array(characteristic.value);
+      console.log(`🔍 [BLE] Device control for ${sensorId}: ${bufferToHex(bytes, 32)}`);
+      if (bytes.length < 27) return null;
+      const tagLength = Math.min(bytes[7], 16);
+      const tag = cleanTagBytesText(String.fromCharCode(...Array.from(bytes.slice(8, 8 + tagLength))));
+      return {
+        tag,
+        outputRate: bytes[24] | (bytes[25] << 8),
+        filterProfile: bytes[26],
+        powerSaving: {
+          advertisingMinutes: bytes[3],
+          advertisingSeconds: bytes[4],
+          connectedMinutes: bytes[5],
+          connectedSeconds: bytes[6],
+        },
+      };
+    } catch (error) {
+      console.warn(`⚠️ [BLE] Could not read device control for ${sensorId}:`, error);
+      return null;
     }
   }
 
@@ -1263,6 +1439,9 @@ export class MovellaBleService {
       console.log(`✅ [BLE] Control message written successfully to ${sensorId}`);
       console.log(`✅ [BLE] Started measurement on ${sensorId} with payload mode ${payloadMode}`);
       
+      this.activeMeasurements.set(sensorId, payloadMode);
+      this.interruptedMeasurements.delete(sensorId);
+
       // Start heartbeat logging
       this.startHeartbeatLogging(sensorId);
     } catch (error) {
@@ -1277,6 +1456,8 @@ export class MovellaBleService {
    */
   async stopMeasurement(sensorId: string): Promise<void> {
     console.log(`🛑 [BLE] stopMeasurement() called for ${sensorId}`);
+    this.activeMeasurements.delete(sensorId);
+    this.interruptedMeasurements.delete(sensorId);
     
     if (!this.isAvailable() || !this.bleManager) {
       console.warn(`⚠️ [BLE] BLE not available or manager is null`);
@@ -1646,6 +1827,83 @@ export class MovellaBleService {
   /**
    * Assign device tag to sensor (for sensor mapping)
    */
+  /**
+   * Watch a connected sensor for a dropped link. A drop the app did not ask for
+   * (sensor switched off, out of range, battery) marks the sensor disconnected
+   * and fires onSensorDisconnected + onSensorConnectionLost, so SensorContext
+   * can reconnect it.
+   */
+  private watchConnection(sensorId: string, device: Device): void {
+    const previous = this.disconnectSubscriptions.get(sensorId);
+    if (previous) {
+      try { previous.remove(); } catch (_) { /* already invalid */ }
+    }
+    try {
+      const subscription = device.onDisconnected((error) => {
+        this.disconnectSubscriptions.delete(sensorId);
+        if (this.intentionalDisconnects.has(sensorId)) return;
+        this.handleConnectionLost(sensorId, error);
+      });
+      this.disconnectSubscriptions.set(sensorId, subscription);
+    } catch (error) {
+      console.warn(`⚠️ [BLE] Could not watch connection of ${sensorId}:`, error);
+    }
+  }
+
+  private handleConnectionLost(sensorId: string, error: unknown): void {
+    console.log(`📴 [BLE] Connection lost for ${sensorId}`, error ?? "");
+    this.stopHeartbeatLogging(sensorId);
+    const mode = this.activeMeasurements.get(sensorId);
+    if (mode !== undefined) {
+      this.activeMeasurements.delete(sensorId);
+      this.interruptedMeasurements.set(sensorId, mode);
+    }
+    // The native subscriptions die with the link; drop our references
+    this.notificationSubscriptions.delete(sensorId);
+    this.messageSubscriptions.delete(sensorId);
+    this.hardwareTagResolvers.delete(sensorId);
+
+    const sensor = this.sensors.get(sensorId);
+    // The measurement monitor may already have reported the disconnect
+    const wasConnected = !!sensor?.connected;
+    if (sensor) {
+      sensor.connected = false;
+      this.sensors.set(sensorId, sensor);
+    }
+    const notify = () => {
+      if (wasConnected) this.callbacks.onSensorDisconnected?.(sensorId);
+      this.callbacks.onSensorConnectionLost?.(sensorId);
+    };
+    if (Platform.OS === "android") {
+      InteractionManager.runAfterInteractions(() => setTimeout(notify, 300));
+    } else {
+      notify();
+    }
+  }
+
+  /**
+   * Restart streaming on a sensor whose link dropped while it was streaming.
+   * Returns true when streaming was restarted.
+   */
+  async resumeInterruptedMeasurement(sensorId: string): Promise<boolean> {
+    const mode = this.interruptedMeasurements.get(sensorId);
+    if (mode === undefined) return false;
+    const sensor = this.sensors.get(sensorId);
+    if (!sensor?.connected) return false;
+    await this.startMeasurement(sensorId, mode);
+    return true;
+  }
+
+  /** Forget streams interrupted by dropped links (e.g. when a recording ends). */
+  clearInterruptedMeasurements(): void {
+    this.interruptedMeasurements.clear();
+  }
+
+  /** Whether a scan is running. */
+  isScanningNow(): boolean {
+    return this.isScanning;
+  }
+
   setDeviceTag(sensorId: string, deviceTag: DeviceTag): void {
     const sensor = this.sensors.get(sensorId);
     if (sensor) {
