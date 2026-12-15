@@ -42,8 +42,6 @@ import { useTranslation } from "react-i18next";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import type { RootStackParamList } from "../types";
 
-const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
 interface SensorData {
   Quat_W?: number;
   Quat_X?: number;
