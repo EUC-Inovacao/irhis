@@ -58,9 +58,8 @@ describe("Analysis Pipeline", () => {
 
       // Calculate metrics
       const repetitions = countPeaks(angles, timeSeconds, {
-        minDist: 1, // seconds
-        ampThreshAbs: 1, // degrees
-        ampThreshFrac: 1 // fraction of total ROM
+        minDist: 0.6, // seconds
+        ampThreshAbs: 15, // degrees
       });
       const avgVel = avgVelocity(angles, timeSeconds);
 
