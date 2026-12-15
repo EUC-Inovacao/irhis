@@ -392,8 +392,6 @@ const MovellaScreen = () => {
 
       // Analyze with local engine
       const result = await localAnalysisApi.analyzeZip(base64Content, {
-        thresholdAngleDeg: 18,
-        minPeakDistanceSec: 0.6,
         bodyHeight_m: body.bodyHeight_m,
         bodyMass_kg: body.bodyMass_kg,
         artificialDelayMs: 350,
