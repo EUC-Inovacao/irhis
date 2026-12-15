@@ -4,6 +4,30 @@ Step-by-step guide to recording a movement analysis session with the IRHIS app a
 
 ---
 
+## Patients at home: the guided flow
+
+Patients see a simplified home screen, made for using the app alone:
+
+1. **Home:** a greeting, a large **Start exercises** button and today's exercises (squat, seated knee extension, march in place), each marked **Done today** or **To do**. Targets come from the clinician's assignment (10 repetitions by default; per leg for the knee extension).
+2. **Before you start:** a checklist with the sensor placement picture (seen from behind: 1 and 3 above the knees, 2 and 4 above the ankles, 5 on the lower back).
+3. **Connecting the sensors:** the five positions turn green as the kit connects by itself. If some are not found, **Try again**; **Problems? Manage sensors** opens the Sensors tab.
+4. **All sensors connected!** → **Start** opens the first exercise not done today.
+5. **Exercise:** the name, a one-line instruction and the target, then **Start**.
+6. **Stand still**, then 3-2-1. The sensors already record during this time; the analysis uses it as the reference posture.
+7. **Counting:** a large count such as 4/10 and an **I'm done** button that always works. At the target the exercise ends by itself with **Exercise completed**. For the seated knee extension: right leg first, then **Now the left leg** → **Continue**, in the same recording.
+8. **Saving** happens automatically (analysis on the phone, then upload). Without internet: **The exercise was not saved** → **Try again** (stay on the screen until it works).
+9. **Next exercise: …?** → **Yes**, or **Back to home**. After the last one: **Today's exercises are done**.
+
+The live count is a guide; the repetitions saved come from the full analysis and can differ slightly. A count below the target is never shown as a failure.
+
+Each recording is saved as a new session; the clinician's assignment stays as the plan, so the same exercises can be done every day.
+
+Patients have no bottom tab bar. **History** and **Sensors** open from the arrow menu next to the notification bell, and every screen has a back arrow at the top left. Clinicians keep their tabs (Patients, Sensors, Session).
+
+The rest of this manual describes the full recording screen used by clinicians.
+
+---
+
 ## Before you start
 
 Check that:
@@ -32,12 +56,12 @@ The app does not keep you signed in after it is closed, so you will sign in each
 ## 2. Connect the sensors
 
 1. Tap the **Sensors** tab at the bottom of the screen.
-2. Tap **Start Scanning**. While the app searches, the button shows **Scanning...** (for about 10 seconds).
+2. Tap **Search Sensors**. While the app searches, the button shows **Scanning...** (for about 10 seconds).
 3. As sensors appear in the list, tap **Connect** on each one.
 4. A connected sensor gets a green border and shows **Connected** and its battery level.
 5. Repeat until **all 5 sensors are connected**.
 
-> If a sensor does not appear, tap **Start Scanning** again. If it still does not appear, tap **Rescan Sensors** (this disconnects all sensors and starts again).
+> If a sensor does not appear, tap **Search Sensors** again. If it still does not appear, tap **Restart Search** (this disconnects all sensors and starts again).
 
 ---
 
@@ -47,13 +71,15 @@ Under each connected sensor, tap the position it will be worn on:
 
 | Position in the app | Where on the body |
 |---|---|
-| Right Thigh | Outer side of the right thigh, slightly above the knee, facing out |
-| Right Shank | Outer side of the right lower leg, slightly above the ankle, facing out |
-| Left Thigh | Outer side of the left thigh, slightly above the knee, facing out |
-| Left Shank | Outer side of the left lower leg, slightly above the ankle, facing out |
-| Pelvis | Middle of the lower back, just above the buttocks |
+| Right knee | Outer side of the right leg, just above the knee, facing out |
+| Right ankle | Outer side of the right leg, just above the ankle, facing out |
+| Left knee | Outer side of the left leg, just above the knee, facing out |
+| Left ankle | Outer side of the left leg, just above the ankle, facing out |
+| Lower back | Middle of the lower back, just above the buttocks |
 
-The card at the top of the Sensors tab shows how many of the 5 positions are covered and which are missing. When all five are covered it shows **Sensors ready** with a green tick.
+**Right and left are always the patient's right and left**, not yours when you face the patient.
+
+The card at the top of the Sensors tab shows how many of the 5 sensors are connected and how many are missing. When all five are covered it shows **Sensors ready** with a green tick.
 
 ---
 
@@ -75,26 +101,33 @@ The card at the top of the Sensors tab shows how many of the 5 positions are cov
 
 > Choosing the patient (clinicians) and the exercise is required. Without them the app will not open the recording screen.
 
-At the top of the Record Exercise screen, check that the sensor card says **Sensors ready**. If it does not, tap **Manage Sensors** to fix the connections or positions, then go back.
+At the top of the Record Exercise screen, check that the sensor card says **Sensors ready** (tap **Show sensors** to see each sensor). If it does not, tap **Manage Sensors** to fix the connections or positions, then go back.
 
 ---
 
 ## 6. Record the exercise
 
 1. Ask the patient to stand upright in the starting position and **stay completely still for about 2 seconds**. The app uses these first seconds as the reference.
-2. Tap **Start Exercise**. The app confirms that it is recording from all sensors.
+2. Tap **Start Exercise**. Recording starts straight away.
 3. The patient performs the exercise.
-4. When finished, tap **Stop Exercise**.
+4. When finished, tap the large **Stop Exercise** button.
 
-> While recording, the screen shows **Recording exercise data...** and the number of packets received from each sensor. Sensor connections cannot be changed during a recording.
+> While recording, the screen shows only the number of **repetitions**, the elapsed time and whether all sensors are working. If a sensor disconnects, the screen says so and the app reconnects it by itself. Sensor connections cannot be changed during a recording.
+>
+> The live count is a guide for the patient. The repetitions saved with the session come from the full analysis after the recording and can differ slightly.
+
 
 ---
 
-## 7. Analyse and save
+## 7. Analyse and submit
 
-1. Tap **Analyze Exercise**.
-2. Wait while the app shows **Analyzing...**.
-3. When **Analysis Complete** appears, the results are saved to the patient's record.
+Analysing and saving are two separate steps, so the results can be checked before they reach the patient's record.
+
+1. Tap **Analyze Exercise** and wait while the app shows **Analyzing...**. The results appear on the screen. Nothing is saved yet.
+2. Check the results. If something is clearly wrong (for example a sensor was missing), record the exercise again instead.
+3. Tap **Submit Exercise**. When **Exercise submitted** appears, the session is saved and visible to the clinician. The button turns green and cannot be pressed again, so the same session is not sent twice.
+
+If submitting fails (for example without internet), the results stay on the screen and **Submit Exercise** can be tapped again.
 
 ---
 
@@ -102,7 +135,7 @@ At the top of the Record Exercise screen, check that the sensor card says **Sens
 
 | Situation | What to do |
 |---|---|
-| A sensor does not appear when scanning | Check it is switched on and charged. Tap **Start Scanning** again, or **Rescan Sensors**. |
+| A sensor does not appear when scanning | Check it is switched on and charged. Tap **Search Sensors** again, or **Restart Search**. |
 | **Start Exercise** is greyed out | Not all 5 positions are covered. Tap **Manage Sensors** and check that all 5 sensors are connected and have a position. |
 | **No Data Received** appears | One or more sensors lost the connection. Stop, reconnect the sensors in the Sensors tab and record again. |
 | A sensor disconnects during the exercise | Stop the exercise, reconnect the sensor and record again. |

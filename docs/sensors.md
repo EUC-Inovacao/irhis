@@ -8,19 +8,41 @@ For what the data can and cannot be trusted for, read [sensor-limitations.md](se
 
 Each sensor is assigned a body position (a *device tag*) in the app's **Sensors** tab. The analysis relies on these numbers.
 
-| Tag | Position | Used for |
-|---|---|---|
-| 1 | Right thigh | Right knee, right hip |
-| 2 | Right shank (lower leg) | Right knee |
-| 3 | Left thigh | Left knee, left hip |
-| 4 | Left shank (lower leg) | Left knee |
-| 5 | Pelvis | Both hips, centre of mass |
+| Tag | Segment measured | Label in the app (EN / PT) | Used for |
+|---|---|---|---|
+| 1 | Right thigh | Right knee / Joelho direito | Right knee, right hip |
+| 2 | Right shank (lower leg) | Right ankle / Tornozelo direito | Right knee |
+| 3 | Left thigh | Left knee / Joelho esquerdo | Left knee, left hip |
+| 4 | Left shank (lower leg) | Left ankle / Tornozelo esquerdo | Left knee |
+| 5 | Pelvis | Lower back / Fundo das costas | Both hips, centre of mass |
+
+The app labels each sensor by **where it is placed** (just above the knee, just above the ankle, lower back), because that is what patients and clinicians need when putting the sensors on. The analysis and its results keep the anatomical segment names. Right and left are always the patient's.
 
 - **Knee** angle = thigh + shank of the same side (tags 1+2 right, 3+4 left).
 - **Hip** angle = thigh relative to pelvis (tag 1 or 3 with tag 5).
 - If a side is missing its sensors, that side's metrics are reported as 0 and the sensor is listed under *missing sensors* in the result.
 
-Tags set in the app are kept in memory for the session only; they are not written to the sensor. Each sensor also has a hardware *DOT tag* (its name stored on the device), shown in the sensor card to help match physical units to positions. Labelling the sensors 1–5 with stickers avoids swaps.
+### Registering a kit (once per kit)
+
+Each set of 5 sensors is a **kit** with a name: a number like `K01`, or something longer like `K01-XSens01` (up to 13 letters, digits or `-`; upper/lower case does not matter). A clinician registers it once, from **Sensors → Register kit** (doctor accounts only):
+
+1. Connect all 5 sensors.
+2. Tap **Blink** on a sensor: its LED flashes for about 10 seconds, so you know which physical unit it is.
+3. Choose where it is worn. The app stores the name `<kit>-<position>` on the sensor itself (e.g. `K01-RTHIGH`, or `K01-XSens01-RT` for a longer kit name) and reads it back to confirm.
+
+The name is stored in the sensor's "device tag" (max 16 characters, kept across power cycles). From then on, whenever a sensor of this phone's kit connects, the app assigns its position **automatically**. This works on any phone, survives app reinstalls, and works on iOS, where sensor IDs differ per phone. The phone's kit name is saved on the phone (default `K01`); sensors registered to another kit are not assigned.
+
+A sensor name holds at most 16 characters, so the position uses its long code when it fits and its 2-letter code otherwise. Both are recognised when reading.
+
+| Position | Long code | Short code |
+|---|---|---|
+| Right thigh | `RTHIGH` | `RT` |
+| Right shank | `RSHANK` | `RS` |
+| Left thigh | `LTHIGH` | `LT` |
+| Left shank | `LSHANK` | `LS` |
+| Pelvis | `PELVIS` | `PV` |
+
+Unregistered sensors (factory name "Movella DOT") can still be assigned by hand in the Sensors tab; that assignment only lasts until the app closes. Code: `services/sensorTags.ts`, `screens/RegisterKitScreen.tsx`.
 
 ### Placement
 
@@ -38,14 +60,28 @@ Beyond the position itself, the analysis needs:
 
 ## Connecting (in the app)
 
-1. Open the **Sensors** tab and tap **Start Scanning**. Scanning runs for 10 seconds and lists devices whose name contains *Movella*, *Xsens* or *DOT*, or whose address starts with `D4:22:CD` (Movella's range).
+### Automatic (registered kit)
+
+When the **Sensors** tab or the recording screen opens and the sensors are not ready, the app connects the phone's kit by itself (the **Connect kit** button does the same):
+
+1. It scans for up to 30 seconds.
+2. A sensor belongs to the kit when its advertised name, the name read from it, or the phone's saved list of kit sensors says `<kit>-<position>` with this phone's kit. The saved list (`irhis.kitSensors` on the phone) is filled when a sensor is registered or connects with a kit name; it also covers iOS, which can keep showing a sensor's old name.
+3. Kit sensors are connected one at a time, skipping positions already covered, and get their position automatically. The scan stops once all five positions are covered.
+
+**Dropped sensors.** If a sensor's link drops without the app asking (switched off, out of range, battery), the app retries after 1, 3, 6, 10 and 15 seconds, then keeps scanning for it. The card shows *Reconnecting…*. If the sensor was streaming during a recording, streaming restarts when it reconnects; the recording has a gap for that sensor while it was away.
+
+**Manual disconnects** are respected: a sensor disconnected by hand is not reconnected or auto-connected until it is connected by hand again, or **Connect kit** / **Restart Search** is used.
+
+### Manual
+
+1. Open the **Sensors** tab and tap **Search Sensors**. Scanning runs for 10 seconds and lists devices whose name contains *Movella*, *Xsens* or *DOT*, is a registered sensor name, or whose address starts with `D4:22:CD` (Movella's range).
 2. Tap **Connect** on each sensor. The card turns green when connected and shows the battery level.
-3. Assign a body position to each connected sensor.
+3. Assign a body position to each connected sensor (registered kit sensors get theirs automatically).
 4. The status card shows **Sensors ready** when connected sensors cover all five positions.
 
-**Rescan Sensors** disconnects everything, clears the list and scans again. While an exercise is being recorded, disconnecting, rescanning and changing positions are blocked.
+**Restart Search** disconnects everything, clears the list and scans again. While an exercise is being recorded, disconnecting, rescanning and changing positions are blocked.
 
-Testing mode on the recording screen allows recording with a single sensor; it is meant for development only.
+Recording always needs all five positions covered.
 
 ## What the app streams
 
@@ -58,7 +94,7 @@ Testing mode on the recording screen allows recording with a single sensor; it i
 
 The analysis uses the **quaternions directly**. Earlier versions converted to Euler angles and back, which lost precision; that path is only kept as a fallback for old CSV files.
 
-Measurements are started on the sensors one after another (with a 150 ms pause between sensors on Android, where the Bluetooth stack cannot handle parallel requests). Each sensor's timestamps are then counted from its own first sample. See [sensor-limitations.md](sensor-limitations.md#timing-between-sensors) for what this means.
+Measurements are started on the sensors one after another (with a 150 ms pause between sensors on Android, where the Bluetooth stack cannot handle parallel requests). The recording screen then puts all sensors on the phone's clock, so samples taken at the same moment line up across sensors. See [sensor-limitations.md](sensor-limitations.md#timing-between-sensors) for what this means.
 
 ### Status flags
 

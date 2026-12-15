@@ -1,4 +1,5 @@
 import React, { useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import {
   View,
   Text,
@@ -18,14 +19,18 @@ import {
   useSensors,
 } from "@context/SensorContext";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { useAuth } from "@context/AuthContext";
+import { parseSensorTag, sameKit } from "@services/sensorTags";
 
 /**
  * Sensors tab: discover, connect, and assign body positions to Movella DOT
  * sensors. Independent of exercises; recording screens only check readiness.
  */
-const SensorsScreen: React.FC = () => {
+const SensorsScreen: React.FC<{ navigation?: any }> = ({ navigation }) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const isDoctor = user?.role?.toLowerCase() === "doctor";
   const {
     sensors,
     connectedSensors,
@@ -41,13 +46,27 @@ const SensorsScreen: React.FC = () => {
     connect,
     disconnect,
     assignTag,
+    kitId,
+    connectKit,
+    autoConnecting,
+    reconnecting,
   } = useSensors();
+
+  // Connect this phone's kit automatically whenever the tab is opened
+  useFocusEffect(
+    useCallback(() => {
+      if (!isReady && !isRecording && !scanning) connectKit();
+      // Only on focus: re-running on every state change would restart scans
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+  );
 
   const coveredCount = REQUIRED_TAGS.length - missingTags.length;
 
   const renderSensor = useCallback(
     (item: MovellaSensor) => {
       const isConnecting = connecting.has(item.id);
+      const isReconnecting = reconnecting.has(item.id);
       return (
         <View
           key={item.id}
@@ -94,11 +113,31 @@ const SensorsScreen: React.FC = () => {
                   {t(deviceTagLabelKey(item.deviceTag))}
                 </Text>
                 <Text style={[styles.hardwareTag, { color: colors.textSecondary }]}>
-                  DOT tag: {item.hardwareDeviceTag ?? "—"}
+                  {(() => {
+                    const registered = parseSensorTag(item.hardwareDeviceTag);
+                    if (registered && sameKit(registered.kitId, kitId)) {
+                      return t("sensors.registeredAs", {
+                        kit: registered.kitId,
+                        position: t(deviceTagLabelKey(registered.position)),
+                      });
+                    }
+                    if (registered) {
+                      return `${t("sensors.registeredOtherKit", { kit: registered.kitId })} · ${t("sensors.thisPhoneKit", { kit: kitId })}`;
+                    }
+                    return `DOT tag: ${item.hardwareDeviceTag ?? "—"}`;
+                  })()}
                 </Text>
               </View>
             </View>
             <View style={styles.sensorStatusColumn}>
+              {!item.connected && isReconnecting && (
+                <View style={styles.connectedBadge}>
+                  <ActivityIndicator size="small" color={colors.warning || "#FF9500"} />
+                  <Text style={[styles.statusText, { color: colors.warning || "#FF9500" }]}>
+                    {t("sensors.reconnecting")}
+                  </Text>
+                </View>
+              )}
               {item.connected && (
                 <View style={styles.connectedBadge}>
                   <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
@@ -204,7 +243,7 @@ const SensorsScreen: React.FC = () => {
         </View>
       );
     },
-    [colors, connecting, connect, disconnect, assignTag, isRecording, t]
+    [colors, connecting, connect, disconnect, assignTag, isRecording, kitId, t]
   );
 
   // Connected sensors first, then by name
@@ -241,34 +280,19 @@ const SensorsScreen: React.FC = () => {
                   {isReady ? t("sensors.readyTitle") : t("sensors.notReadyTitle")}
                 </Text>
                 <Text style={[styles.statusSubtitle, { color: colors.textSecondary }]}>
-                  {t("sensors.positionsCovered", {
-                    covered: coveredCount,
-                    total: REQUIRED_TAGS.length,
-                  })}
-                  {" · "}
-                  {t("sensors.connectedCount", { count: connectedSensors.length })}
+                  {missingTags.length > 0
+                    ? t("sensors.countSummaryMissing", {
+                        connected: coveredCount,
+                        total: REQUIRED_TAGS.length,
+                        missing: missingTags.length,
+                      })
+                    : t("sensors.countSummary", {
+                        connected: coveredCount,
+                        total: REQUIRED_TAGS.length,
+                      })}
                 </Text>
               </View>
             </View>
-            {missingTags.length > 0 && (
-              <View style={styles.missingRow}>
-                <Text style={[styles.missingLabel, { color: colors.textSecondary }]}>
-                  {t("sensors.missing")}
-                </Text>
-                <View style={styles.chips}>
-                  {missingTags.map((tag) => (
-                    <View
-                      key={tag}
-                      style={[styles.chip, { borderColor: colors.warning || "#FF9500" }]}
-                    >
-                      <Text style={[styles.chipText, { color: colors.text }]}>
-                        {t(deviceTagLabelKey(tag))}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            )}
             {isRecording && (
               <Text style={[styles.recordingNote, { color: colors.warning || "#FF9500" }]}>
                 {t("sensors.recordingInProgressMessage")}
@@ -276,48 +300,128 @@ const SensorsScreen: React.FC = () => {
             )}
           </View>
 
-          {/* Scan controls */}
-          <View style={styles.scanSection}>
-            {!scanning ? (
+          {/* Controls: 2 x 2 grid
+              [ Search sensors ] [ Restart search ]
+              [ Connect kit    ] [ Register kit   ]  (register: doctors only) */}
+          <View style={styles.controls}>
+            <View style={styles.controlRow}>
+              {!scanning ? (
+                <TouchableOpacity
+                  style={[
+                    styles.controlButton,
+                    styles.controlFilled,
+                    { backgroundColor: isRecording ? colors.mediumGray : colors.primary },
+                  ]}
+                  onPress={startScan}
+                  disabled={isRecording}
+                >
+                  <Ionicons name="search" size={18} color={colors.white} />
+                  <Text style={[styles.controlText, { color: colors.white }]} numberOfLines={2}>
+                    {t("ble.startScanning")}
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={[
+                    styles.controlButton,
+                    styles.controlFilled,
+                    { backgroundColor: colors.error || "#FF3B30" },
+                  ]}
+                  onPress={stopScan}
+                >
+                  <ActivityIndicator size="small" color={colors.white} />
+                  <Text style={[styles.controlText, { color: colors.white }]} numberOfLines={2}>
+                    {t("ble.scanning")}
+                  </Text>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
-                style={[styles.scanButton, { backgroundColor: colors.primary }]}
-                onPress={startScan}
-              >
-                <Ionicons name="search" size={20} color={colors.white} />
-                <Text style={[styles.scanButtonText, { color: colors.white }]}>
-                  {t("ble.startScanning")}
-                </Text>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                style={[styles.scanButton, { backgroundColor: colors.error || "#FF3B30" }]}
-                onPress={stopScan}
-              >
-                <ActivityIndicator size="small" color={colors.white} />
-                <Text style={[styles.scanButtonText, { color: colors.white }]}>
-                  {t("ble.scanning")}
-                </Text>
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              style={[styles.rescanButton, { borderColor: colors.primary }]}
-              onPress={rescan}
-              disabled={scanning || isRecording}
-            >
-              <Ionicons
-                name="refresh"
-                size={16}
-                color={scanning || isRecording ? colors.mediumGray : colors.primary}
-              />
-              <Text
                 style={[
-                  styles.rescanButtonText,
-                  { color: scanning || isRecording ? colors.mediumGray : colors.primary },
+                  styles.controlButton,
+                  { borderColor: scanning || isRecording ? colors.mediumGray : colors.primary },
                 ]}
+                onPress={rescan}
+                disabled={scanning || isRecording}
               >
-                {t("ble.rescanSensors")}
-              </Text>
-            </TouchableOpacity>
+                <Ionicons
+                  name="refresh"
+                  size={18}
+                  color={scanning || isRecording ? colors.mediumGray : colors.primary}
+                />
+                <Text
+                  style={[
+                    styles.controlText,
+                    { color: scanning || isRecording ? colors.mediumGray : colors.primary },
+                  ]}
+                  numberOfLines={2}
+                >
+                  {t("ble.rescanSensors")}
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.controlRow}>
+              <TouchableOpacity
+                style={[
+                  styles.controlButton,
+                  styles.controlFilled,
+                  {
+                    backgroundColor: isReady
+                      ? colors.success
+                      : isRecording
+                      ? colors.mediumGray
+                      : colors.primary,
+                  },
+                ]}
+                onPress={connectKit}
+                disabled={autoConnecting || isReady || isRecording}
+              >
+                {autoConnecting ? (
+                  <ActivityIndicator size="small" color={colors.white} />
+                ) : (
+                  <Ionicons
+                    name={isReady ? "checkmark-circle" : "flash-outline"}
+                    size={18}
+                    color={colors.white}
+                  />
+                )}
+                <Text style={[styles.controlText, { color: colors.white }]} numberOfLines={2}>
+                  {isReady
+                    ? t("sensors.kitConnected", { kit: kitId })
+                    : autoConnecting
+                    ? t("sensors.connectingKit", {
+                        kit: kitId,
+                        covered: coveredCount,
+                        total: REQUIRED_TAGS.length,
+                      })
+                    : t("sensors.connectKit", { kit: kitId })}
+                </Text>
+              </TouchableOpacity>
+              {isDoctor && (
+                <TouchableOpacity
+                  style={[
+                    styles.controlButton,
+                    { borderColor: isRecording ? colors.mediumGray : colors.primary },
+                  ]}
+                  onPress={() => navigation?.navigate("RegisterKit")}
+                  disabled={isRecording}
+                >
+                  <Ionicons
+                    name="pricetags-outline"
+                    size={18}
+                    color={isRecording ? colors.mediumGray : colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.controlText,
+                      { color: isRecording ? colors.mediumGray : colors.primary },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {t("sensors.registerKit")}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
 
           {!bleAvailable && sensors.length === 0 && !scanning && (
@@ -358,8 +462,8 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { paddingBottom: 120 },
   statusCard: {
-    margin: 16,
-    marginBottom: 0,
+    marginHorizontal: 16,
+    marginTop: 16,
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
@@ -368,44 +472,30 @@ const styles = StyleSheet.create({
   statusTextBlock: { flex: 1 },
   statusTitle: { fontSize: 18, fontWeight: "700" },
   statusSubtitle: { fontSize: 14, marginTop: 2 },
-  missingRow: { marginTop: 12 },
-  missingLabel: { fontSize: 12, marginBottom: 6 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  chip: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  chipText: { fontSize: 12, fontWeight: "500" },
   recordingNote: { marginTop: 12, fontSize: 13, fontWeight: "500" },
-  scanSection: { padding: 16 },
-  scanButton: {
+  controls: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8, gap: 12 },
+  controlRow: { flexDirection: "row", gap: 12 },
+  controlButton: {
+    flex: 1,
+    minHeight: 56,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    padding: 16,
-    borderRadius: 12,
-    gap: 8,
-  },
-  scanButtonText: { fontSize: 16, fontWeight: "600" },
-  rescanButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 12,
     paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 1,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1.5,
     gap: 8,
     backgroundColor: "transparent",
   },
-  rescanButtonText: { fontSize: 14, fontWeight: "600" },
+  controlFilled: { borderColor: "transparent" },
+  controlText: { fontSize: 15, fontWeight: "600", textAlign: "center", flexShrink: 1 },
   warningBox: {
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
     marginHorizontal: 16,
+    marginTop: 8,
     marginBottom: 8,
     borderRadius: 8,
     backgroundColor: "#FFF3E0",
