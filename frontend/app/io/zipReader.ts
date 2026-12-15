@@ -300,7 +300,7 @@ export function validateRequiredSensors(session: Session): {
   const rightKneeValid = session.streams[1] && session.streams[2];
 
   return {
-    isValid: leftKneeValid && rightKneeValid,
+    isValid: Boolean(leftKneeValid && rightKneeValid),
     missing,
     available,
   };

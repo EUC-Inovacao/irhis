@@ -173,7 +173,7 @@ const MovellaScreen = () => {
   };
 
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
 
     if (isPlaying && maxFramesValue > 0) {
       interval = setInterval(() => {
