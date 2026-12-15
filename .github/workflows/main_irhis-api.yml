@@ -8,7 +8,14 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/main_irhis-api.yml"
   workflow_dispatch:
+
+concurrency:
+  group: deploy-irhis-api
+  cancel-in-progress: false
 
 jobs:
   build:
