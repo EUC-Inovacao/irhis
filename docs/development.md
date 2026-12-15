@@ -4,20 +4,40 @@
 
 | Tool | Version | Needed for |
 |---|---|---|
-| Node.js + npm | Node 22 LTS or newer, **npm 11** | Mobile app. The lock file is written with npm 11; npm 10 reads it differently and `npm ci` fails. Check with `npm -v`, upgrade with `npm install -g npm@11` |
+| Node.js + npm | Node 22 LTS or newer, **npm 11.19.1** (the version CI uses) | Mobile app. The lock file is written with npm 11; npm 10 reads it differently and `npm ci` fails. Check with `npm -v`, install with `npm install -g npm@11.19.1` |
 | Python | 3.11 (matches Azure) | Backend |
-| Expo account + EAS CLI (`npm i -g eas-cli`) | EAS CLI ≥ 16.9 | Cloud builds |
+| Expo account + EAS CLI (`npm i -g eas-cli`) | EAS CLI ≥ 16.9 | Cloud builds. Needs access to the `euc-inovacao-portugal-lda` Expo account (ask Daniel) |
 | Android Studio + SDK (API 33+) | latest stable | Local Android builds |
 | macOS + Xcode | latest stable | Local iOS builds |
 
 Bluetooth does **not** work in Expo Go or in emulators/simulators. To work on anything that touches the sensors you need a **development build installed on a physical phone**.
 
+> **Merging into `main` reaches patients.** Every push to `main` that touches `frontend/` is published as an over-the-air update to the phone used in the clinical trial, and every push to `main` deploys the backend. Always work on a branch and merge through a reviewed pull request; never push to `main` directly.
+
+## First day: type checking and tests only
+
+Work on type errors, tests or analysis code needs only Node.js and npm (no phone, Android Studio, Expo account or backend):
+
+```bash
+npm install -g npm@11.19.1
+git clone https://github.com/EUC-Inovacao/irhis.git
+cd irhis/frontend
+npm ci                            # exact install from the lock file; never rewrites it
+node scripts/check-types.js       # type check against the limit in scripts/tsc-baseline.json
+npx jest                          # all unit tests
+npx jest app/analysis/__tests__/kinematics.test.ts   # one test file
+```
+
+Save the output of both before you change anything, so you can show at the end that nothing else broke.
+
 ## Mobile app
 
 ```bash
 cd frontend
-npm install          # also applies the patches in frontend/patches/ (patch-package)
+npm ci               # also applies the patches in frontend/patches/ (patch-package)
 ```
+
+Use `npm ci`, not `npm install`: `npm install` can rewrite `package-lock.json`.
 
 ### Run on a phone (development build)
 
@@ -53,7 +73,7 @@ sdk.dir=/path/to/Android/sdk
 node.executable=/path/to/node
 ```
 
-`node.executable` is read by a small patch to `expo-modules-autolinking` (`frontend/patches/`), applied automatically on `npm install`. When an Expo upgrade changes that package's version, the patch has to be regenerated for the new version.
+`node.executable` is read by a small patch to `expo-modules-autolinking` (`frontend/patches/`), applied automatically on install. There are three patches (`expo-modules-autolinking`, `expo-modules-core`, `react-native`); when an upgrade changes one of those packages' versions, its patch has to be regenerated for the new version.
 
 `frontend/scripts/test-android-setup.sh` checks the Android toolchain.
 
@@ -71,11 +91,20 @@ cd frontend
 npx tsc -p . --noEmit
 ```
 
-TypeScript runs with `strict: false`, and the project still has about 70 older type errors. CI fails if the count goes up (`node scripts/check-types.js`, baseline in `scripts/tsc-baseline.json`). When you fix errors, lower the baseline in the same commit.
+TypeScript runs with `strict: false`, and the project still has about 69 older type errors. CI fails if the count goes up (`node scripts/check-types.js`, baseline in `scripts/tsc-baseline.json`). When you fix errors, lower the baseline in the same commit.
 
 ### Tests
 
-Unit tests exist for the analysis code (`app/analysis/__tests__`, `app/io/__tests__`, `app/services/__tests__`), but **no test runner is configured** in `package.json`. Adding Jest (`jest-expo` preset) is needed before they can run.
+Unit tests (Jest) cover the analysis code, the live repetition counter, the sensor clock alignment and the daily exercise plan (`app/analysis/__tests__`, `app/exercises/__tests__`, `app/io/__tests__`, `app/services/__tests__`). Run them from `frontend/`:
+
+```bash
+npx jest                                   # all tests
+npx jest app/analysis/__tests__/metrics.test.ts   # one file
+```
+
+Jest 29 is installed as part of the dev dependencies (through `expo-module-scripts`) and uses the project's `babel.config.js`; there is no separate Jest config or `npm test` script yet, and CI does not run the tests. Some older tests currently fail (being fixed); a change must not make any passing test fail.
+
+Tests check results, not just that code runs: never change the analysis code (`app/analysis/`, `services/analysisApi.ts`, `io/zipReader.ts`) only to make a test pass. Changes to the analysis change clinical results, so they go on their own branch and pull request, explained and reviewed before merging.
 
 ## Backend
 
@@ -125,8 +154,8 @@ The tests mock the database layer, so they do not need `DATABASE_URL`.
 ## Repository conventions
 
 - Branches: `feature/IRHIS-<jira-id>-short-name`, `fix/…`, `docs/…`, `chore/…`. Jira keys use the `IRHIS-` prefix.
-- Commit messages: `feat: …`, `fix: …`, `docs: …`, `chore: …`, `refactor: …`.
-- Open a pull request into `main`. Pushing to `main` deploys the backend (see [deployment.md](deployment.md)).
+- Commit messages: `feat: …`, `fix: …`, `docs: …`, `chore: …`, `refactor: …`, `test: …`.
+- Open a pull request into `main`; never push to `main` directly. Pushing to `main` deploys the backend and, for changes under `frontend/`, publishes an over-the-air update to the trial phone (see [deployment.md](deployment.md)).
 - Line endings are normalised by `.gitattributes` (LF in the repository). Editor and OS files (`.idea/`, `.vscode/`, `.expo/`, `.DS_Store`) are git-ignored.
 - All Expo packages must match the project's Expo SDK (54). Add or upgrade them with `npx expo install <package>`, never plain `npm install`, and check with `npx expo install --check`. A package from another SDK (for example `expo-dev-client` 55 on SDK 54) can bundle fine but break the native build.
 - User-facing text goes in `frontend/app/i18n/locales/en.json` **and** `pt-PT.json`, never hard-coded in screens.
