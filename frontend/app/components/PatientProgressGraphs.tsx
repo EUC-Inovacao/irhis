@@ -159,6 +159,8 @@ const PatientProgressGraphs: React.FC<PatientProgressGraphsProps> = ({
             }}
             width={chartWidth}
             height={220}
+            yAxisLabel=""
+            yAxisSuffix=""
             chartConfig={{
               ...baseChartConfig,
               decimalPlaces: 0,
