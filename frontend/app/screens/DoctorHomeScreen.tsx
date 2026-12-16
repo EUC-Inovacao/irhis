@@ -192,32 +192,45 @@ const formatMetricValue = (metric: MetricsSummaryItem): string => {
         </View>
       )}
 
+
       {trends !== null && (
         <View style={[styles.quickView, { backgroundColor: colors.card }]}>
           <Text style={[styles.quickViewTitle, { color: colors.text }]}>
             {t('doctorHome.trendsTitle')}
           </Text>
+
           <View style={[styles.quickViewRow, { marginBottom: 4 }]}>
             <Text style={[styles.quickViewMeta, { color: colors.textSecondary }]}>
-              {t('doctorHome.avgPain', { value: trends.avgPain.toFixed(1) ?? t('doctorHome.noValue'),})}
-            </Text>
-          </View>
-          <View style={[styles.quickViewRow, { marginBottom: 4 }]}>
-            <Text style={[styles.quickViewMeta, { color: colors.textSecondary }]}>
-              {t('doctorHome.avgFatigue', {
-                value: trends.avgFatigue.toFixed(1) ?? t('doctorHome.noValue'),
+              {t('doctorHome.avgPain', {
+                value: trends.avgPain != null
+                  ? trends.avgPain.toFixed(1)
+                  : t('doctorHome.noValue'),
               })}
             </Text>
           </View>
+
+          <View style={[styles.quickViewRow, { marginBottom: 4 }]}>
+            <Text style={[styles.quickViewMeta, { color: colors.textSecondary }]}>
+              {t('doctorHome.avgFatigue', {
+                value: trends.avgFatigue != null
+                  ? trends.avgFatigue.toFixed(1)
+                  : t('doctorHome.noValue'),
+              })}
+            </Text>
+          </View>
+
           <View style={[styles.quickViewRow, { marginBottom: 0 }]}>
             <Text style={[styles.quickViewMeta, { color: colors.textSecondary }]}>
               {t('doctorHome.avgDifficulty', {
-                value: trends.avgDifficulty.toFixed(1) ?? t('doctorHome.noValue'),
+                value: trends.avgDifficulty != null
+                  ? trends.avgDifficulty.toFixed(1)
+                  : t('doctorHome.noValue'),
               })}
             </Text>
           </View>
         </View>
       )}
+
 
       {(() => {
         const confirmedPatients = doctorPatientsItems.filter(
