@@ -2525,15 +2525,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
   },
-  chartContainer: {
-    marginTop: 24,
-    marginBottom: 16,
-  },
-  chartTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 16,
-  },
+
   dataRowContainer: {
     marginBottom: 15,
     borderBottomWidth: 1,
@@ -2600,10 +2592,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "right",
   },
-  chart: {
-    marginVertical: 8,
-    borderRadius: 16,
-  },
+
   jointAnglesContainer: {
     marginBottom: 16,
   },
