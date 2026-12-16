@@ -162,7 +162,7 @@ export async function getDoctorsMeLatestFeedback(
 
         if (!latest) return null;
 
-            const timestamp = String(latest.timestamp ?? new Date().toISOString());
+        const timestamp = String(latest.timestamp ?? new Date().toISOString());
         return {
           id: String(latest.id ?? `${p.id}-${timestamp}`),
           patientId: p.id,

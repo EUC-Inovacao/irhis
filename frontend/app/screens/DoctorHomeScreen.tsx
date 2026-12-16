@@ -68,15 +68,15 @@ const DoctorHomeScreen = ({ navigation }: any) => {
     }, [fetchPatients])
   );
 
-const formatMetricValue = (metric: MetricsSummaryItem): string => {
-  if (metric.avgROM !== null) {
-    return t('doctorHome.metricRom', { value: metric.avgROM.toFixed(1) });
-  }
-  if (metric.avgVelocity !== null) {
-    return t('doctorHome.metricVelocity', { value: metric.avgVelocity.toFixed(2) });
-  }
-  return t('doctorHome.noValue');
-};
+  const formatMetricValue = (metric: MetricsSummaryItem): string => {
+    if (metric.avgROM !== null) {
+      return t('doctorHome.metricRom', { value: metric.avgROM.toFixed(1) });
+    }
+    if (metric.avgVelocity !== null) {
+      return t('doctorHome.metricVelocity', { value: metric.avgVelocity.toFixed(2) });
+    }
+    return t('doctorHome.noValue');
+  };
 
   const renderHeader = () => (
     <>
