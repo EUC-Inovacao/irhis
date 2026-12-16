@@ -188,13 +188,13 @@ export async function getDoctorsMeMetricsSummary(): Promise<MetricsSummaryItem[]
   const response = await api.get<unknown>("/doctors/me/metrics-summary");
   const raw: any[] = Array.isArray(response.data) ? response.data : [];
 
-  return raw.map((r) => ({
-    patientName: toStr(pick(r, "patientName", "patient_name", "PatientName")) ?? "",
-    joint: toStr(pick(r, "joint", "Joint")) ?? "",
-    side: toStr(pick(r, "side", "Side")),
-    date: toStr(pick(r, "date", "timestamp", "createdAt", "created_at", "Date")),
-    avgROM: toNum(pick(r, "avgROM", "AvgROM", "avg_rom")),
-    avgVelocity: toNum(pick(r, "avgVelocity", "AvgVelocity", "avg_velocity")),
+  return raw.map((r: any) => ({
+    patientName: r.patientName,
+    joint: r.joint,
+    side: r.side,
+    date: r.date,
+    avgROM: r.avgROM,
+    avgVelocity: r.avgVelocity,
   }));
 }
 
@@ -202,19 +202,13 @@ export async function getDoctorsMeRecentActivity(): Promise<RecentActivityItem[]
   const response = await api.get<unknown>("/doctors/me/recent-activity");
   const raw: any[] = Array.isArray(response.data) ? response.data : [];
 
-  return raw.map((r, i) => {
-    const date = toStr(pick(r, "date", "timestamp", "createdAt", "created_at"));
-    return {
-      id: toStr(pick(r, "id", "Id")) ?? `${i}-${date ?? ""}`,
-      type:
-        String(pick(r, "type", "Type") ?? "").toLowerCase() === "session"
-          ? "session"
-          : "feedback",
-      patientName: toStr(pick(r, "patientName", "patient_name", "PatientName")) ?? "",
-      label: toStr(pick(r, "label", "message", "description", "title")) ?? "",
-      date,
-    };
-  });
+  return raw.map((r: any) => ({
+    id: r.id,
+    type: r.type,
+    patientName: r.patientName,
+    label: r.label,
+    date: r.date,
+  }));
 }
 
 export async function getDoctorsMeTrends(): Promise<TrendsData | null> {
@@ -224,12 +218,9 @@ export async function getDoctorsMeTrends(): Promise<TrendsData | null> {
     if (!raw || typeof raw !== "object") return null;
 
     return {
-      avgPain: toNum(pick(raw, "avgPain", "avg_pain", "AvgPain")) ?? seriesAvg(raw, "pain"),
-      avgFatigue:
-        toNum(pick(raw, "avgFatigue", "avg_fatigue", "AvgFatigue")) ?? seriesAvg(raw, "fatigue"),
-      avgDifficulty:
-        toNum(pick(raw, "avgDifficulty", "avg_difficulty", "AvgDifficulty")) ??
-        seriesAvg(raw, "difficulty"),
+      avgPain: raw.avgPain,
+      avgFatigue: raw.avgFatigue,
+      avgDifficulty: raw.avgDifficulty,
     };
   } catch {
     return null;
