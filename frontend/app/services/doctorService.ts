@@ -78,33 +78,6 @@ export interface TrendsData {
   avgDifficulty: number | null;
 }
 
-const pick = (r: any, ...keys: string[]): unknown => {
-  for (const k of keys) {
-    if (r?.[k] !== undefined && r[k] !== null) return r[k];
-  }
-  return undefined;
-};
-
-const toNum = (v: unknown): number | null => {
-  const n = typeof v === "number" ? v : typeof v === "string" ? parseFloat(v) : NaN;
-  return Number.isFinite(n) ? n : null;
-};
-
-const toStr = (v: unknown): string | null =>
-  v === undefined || v === null || v === "" ? null : String(v);
-
-/** Média de uma série (formato antigo: series[{ name, data }]) cujo nome contém `needle`. */
-const seriesAvg = (raw: any, needle: string): number | null => {
-  const series = Array.isArray(raw?.series) ? raw.series : [];
-  const found = series.find((s: any) =>
-    String(s?.name ?? "").toLowerCase().includes(needle)
-  );
-  const data: number[] = Array.isArray(found?.data)
-    ? found.data.filter((n: unknown) => typeof n === "number")
-    : [];
-  return data.length ? data.reduce((a, b) => a + b, 0) / data.length : null;
-};
-
 export async function getDoctorsMePatients(params?: {
   search?: string;
   nif?: string;
