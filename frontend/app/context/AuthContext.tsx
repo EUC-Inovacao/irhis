@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { User } from "../types";
 import * as RemoteAuth from "../services/auth";
 import { setApiAuthToken } from "../services/api";
@@ -11,7 +11,6 @@ interface AuthContextData {
   loading: boolean;
   login: (email: string, password: string, role?: AuthRole) => Promise<void>;
   signup: (name: string, email: string, password: string, role: AuthRole) => Promise<User>;
-//  completeSignupWithInvite: (inviteToken: string, inviteUser: User) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -64,37 +63,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
-
-
-  // Invite registration is currently disabled.
-// Reimplement separately if needed in the future.
-
-  // Complete registration using the token and user
-   // returned by the invitation registration flow.
-   //async function completeSignupWithInvite (
-   //  inviteToken: string,
-   // inviteUser: User
-   //): Promise<void> {
-   //setLoading(true);
-
-   // try {
-   //   if (!inviteToken || !inviteUser?.id) {
-   //     throw new Error(
-   //       "Invalid invitation registration data."
-   //     );
-   //   }
-
-   //   const normalizedUser = normalizeUser(inviteUser);
-
-   //   setUser(normalizedUser);
-   //   setToken(inviteToken);
-   //   setApiAuthToken(inviteToken);
-   // } finally {
-   //   setLoading(false);
-   // }
-   // }
-
-   
   async function logout() {
     setLoading(true);
     try {
