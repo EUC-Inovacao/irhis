@@ -45,8 +45,9 @@ export interface DashboardKPIs {
 }
 
 export interface LatestFeedbackItem {
-  patientId: string;
+  id: string;
   patientName: string;
+  patientId : string
   pain: number;
   fatigue: number;
   difficulty: number;
@@ -55,22 +56,54 @@ export interface LatestFeedbackItem {
 }
 
 export interface MetricsSummaryItem {
-  label: string;
-  value: number;
-  unit?: string;
+  patientName: string;
+  joint: string;
+  side: string | null;
+  date: string | null;
+  avgROM: number | null;
+  avgVelocity: number | null;
 }
 
 export interface RecentActivityItem {
   id: string;
-  type: string;
-  message: string;
-  timestamp: string;
+  type: "session" | "feedback";
+  patientName: string;
+  label: string;
+  date: string | null;
 }
 
 export interface TrendsData {
-  labels: string[];
-  series: Array<{ name: string; data: number[] }>;
+  avgPain: number | null;
+  avgFatigue: number | null;
+  avgDifficulty: number | null;
 }
+
+const pick = (r: any, ...keys: string[]): unknown => {
+  for (const k of keys) {
+    if (r?.[k] !== undefined && r[k] !== null) return r[k];
+  }
+  return undefined;
+};
+
+const toNum = (v: unknown): number | null => {
+  const n = typeof v === "number" ? v : typeof v === "string" ? parseFloat(v) : NaN;
+  return Number.isFinite(n) ? n : null;
+};
+
+const toStr = (v: unknown): string | null =>
+  v === undefined || v === null || v === "" ? null : String(v);
+
+/** Média de uma série (formato antigo: series[{ name, data }]) cujo nome contém `needle`. */
+const seriesAvg = (raw: any, needle: string): number | null => {
+  const series = Array.isArray(raw?.series) ? raw.series : [];
+  const found = series.find((s: any) =>
+    String(s?.name ?? "").toLowerCase().includes(needle)
+  );
+  const data: number[] = Array.isArray(found?.data)
+    ? found.data.filter((n: unknown) => typeof n === "number")
+    : [];
+  return data.length ? data.reduce((a, b) => a + b, 0) / data.length : null;
+};
 
 export async function getDoctorsMePatients(params?: {
   search?: string;
@@ -129,14 +162,16 @@ export async function getDoctorsMeLatestFeedback(
 
         if (!latest) return null;
 
+            const timestamp = String(latest.timestamp ?? new Date().toISOString());
         return {
+          id: String(latest.id ?? `${p.id}-${timestamp}`),
           patientId: p.id,
           patientName: p.name,
           pain: Number(latest.pain ?? 0),
           fatigue: Number(latest.fatigue ?? 0),
           difficulty: Number(latest.difficulty ?? 0),
           comments: typeof latest.comments === "string" ? latest.comments : undefined,
-          timestamp: String(latest.timestamp ?? new Date().toISOString()),
+          timestamp,
         } satisfies LatestFeedbackItem;
       } catch {
         return null;
@@ -150,19 +185,52 @@ export async function getDoctorsMeLatestFeedback(
 }
 
 export async function getDoctorsMeMetricsSummary(): Promise<MetricsSummaryItem[]> {
-  const response = await api.get<MetricsSummaryItem[]>("/doctors/me/metrics-summary");
-  return Array.isArray(response.data) ? response.data : [];
+  const response = await api.get<unknown>("/doctors/me/metrics-summary");
+  const raw: any[] = Array.isArray(response.data) ? response.data : [];
+
+  return raw.map((r) => ({
+    patientName: toStr(pick(r, "patientName", "patient_name", "PatientName")) ?? "",
+    joint: toStr(pick(r, "joint", "Joint")) ?? "",
+    side: toStr(pick(r, "side", "Side")),
+    date: toStr(pick(r, "date", "timestamp", "createdAt", "created_at", "Date")),
+    avgROM: toNum(pick(r, "avgROM", "AvgROM", "avg_rom")),
+    avgVelocity: toNum(pick(r, "avgVelocity", "AvgVelocity", "avg_velocity")),
+  }));
 }
 
 export async function getDoctorsMeRecentActivity(): Promise<RecentActivityItem[]> {
-  const response = await api.get<RecentActivityItem[]>("/doctors/me/recent-activity");
-  return Array.isArray(response.data) ? response.data : [];
+  const response = await api.get<unknown>("/doctors/me/recent-activity");
+  const raw: any[] = Array.isArray(response.data) ? response.data : [];
+
+  return raw.map((r, i) => {
+    const date = toStr(pick(r, "date", "timestamp", "createdAt", "created_at"));
+    return {
+      id: toStr(pick(r, "id", "Id")) ?? `${i}-${date ?? ""}`,
+      type:
+        String(pick(r, "type", "Type") ?? "").toLowerCase() === "session"
+          ? "session"
+          : "feedback",
+      patientName: toStr(pick(r, "patientName", "patient_name", "PatientName")) ?? "",
+      label: toStr(pick(r, "label", "message", "description", "title")) ?? "",
+      date,
+    };
+  });
 }
 
 export async function getDoctorsMeTrends(): Promise<TrendsData | null> {
   try {
-    const response = await api.get<TrendsData>("/doctors/me/trends");
-    return response.data;
+    const response = await api.get<unknown>("/doctors/me/trends");
+    const raw: any = response.data;
+    if (!raw || typeof raw !== "object") return null;
+
+    return {
+      avgPain: toNum(pick(raw, "avgPain", "avg_pain", "AvgPain")) ?? seriesAvg(raw, "pain"),
+      avgFatigue:
+        toNum(pick(raw, "avgFatigue", "avg_fatigue", "AvgFatigue")) ?? seriesAvg(raw, "fatigue"),
+      avgDifficulty:
+        toNum(pick(raw, "avgDifficulty", "avg_difficulty", "AvgDifficulty")) ??
+        seriesAvg(raw, "difficulty"),
+    };
   } catch {
     return null;
   }

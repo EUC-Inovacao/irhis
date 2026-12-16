@@ -139,14 +139,12 @@ ${generateSyntheticData()
       expect(typeof result.hip.right.rom).toBe("number");
 
       // Verify CoM metrics - check structure first
+// Verify CoM metrics
       expect(result.com).toBeDefined();
-      if (result.com.overall) {
-        expect(typeof result.com.overall.verticalAmp_cm).toBe("number");
-        expect(typeof result.com.overall.mlAmp_cm).toBe("number");
-        expect(typeof result.com.overall.apAmp_cm).toBe("number");
-        expect(typeof result.com.overall.rms_cm).toBe("number");
-      }
-    });
+      expect(typeof result.com.verticalAmp_cm).toBe("number");
+      expect(typeof result.com.mlAmp_cm).toBe("number");
+      expect(typeof result.com.apAmp_cm).toBe("number");
+      expect(typeof result.com.rms_cm).toBe("number");
 
     it("should detect approximately 5 cycles in synthetic data", async () => {
       const mockZipContent = createMockZipContent();

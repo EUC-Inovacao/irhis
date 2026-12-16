@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState, } from "react";
 import type { User } from "../types";
 import * as RemoteAuth from "../services/auth";
 import { setApiAuthToken } from "../services/api";
@@ -11,6 +11,7 @@ interface AuthContextData {
   loading: boolean;
   login: (email: string, password: string, role?: AuthRole) => Promise<void>;
   signup: (name: string, email: string, password: string, role: AuthRole) => Promise<User>;
+  completeSignupWithInvite: (inviteToken: string, inviteUser: User) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -42,7 +43,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(newToken);
       setApiAuthToken(newToken);
     } catch (error) {
-      setLoading(false);
       throw error; // Re-throw so caller can handle it
     } finally {
       setLoading(false);
@@ -59,9 +59,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(newToken);
       setApiAuthToken(newToken);
       return normalizedUser;
-    } catch (error) {
+    } finally {
       setLoading(false);
-      throw error; // Re-throw so caller can handle it
+    }
+  }
+
+    // Complete registration using the token and user
+  // returned by the invitation registration flow.
+  async function completeSignupWithInvite (
+    inviteToken: string,
+    inviteUser: User
+  ): Promise<void> {
+    setLoading(true);
+
+    try {
+      if (!inviteToken || !inviteUser?.id) {
+        throw new Error(
+          "Invalid invitation registration data."
+        );
+      }
+
+      const normalizedUser = normalizeUser(inviteUser);
+
+      setUser(normalizedUser);
+      setToken(inviteToken);
+      setApiAuthToken(inviteToken);
     } finally {
       setLoading(false);
     }
@@ -78,7 +100,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
-  const value = useMemo(() => ({ user, token, loading, login, signup, logout }), [user, token, loading]);
+  const value = useMemo(() => ({ user, token, loading, login, signup, completeSignupWithInvite , logout }), [user, token, loading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

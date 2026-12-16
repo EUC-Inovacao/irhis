@@ -1647,7 +1647,7 @@ export class MovellaBleService {
             const isCancellationError = 
               error.message?.includes('Operation was cancelled') ||
               error.message?.includes('cancelled') ||
-              error.code === 'OperationCancelled';
+              String(error.errorCode) === 'OperationCancelled';
             const isDisconnectError =
               error.message?.includes('Device disconnected') ||
               error.message?.includes('disconnected') ||

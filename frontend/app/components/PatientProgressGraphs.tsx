@@ -39,7 +39,8 @@ const PatientProgressGraphs: React.FC<PatientProgressGraphsProps> = ({
             )
         );
         setHasMetrics(
-          history.some((s) => s.metrics && (s.metrics.rom || s.metrics.reps))
+            history.some((s) => Array.isArray(s.metrics) && s.metrics.some((m) => m.AvgROM || m.Repetitions)
+  )
         );
         setFeedbackCount(fb.length);
       } catch (error) {
@@ -78,13 +79,13 @@ const PatientProgressGraphs: React.FC<PatientProgressGraphsProps> = ({
     );
   }
 
-  const labels = sessions.map((s) => {
-    const d = new Date(s.startTime);
-    return `${d.getDate()}/${d.getMonth() + 1}`;
-  });
+const labels = sessions.map((s) => {
+  const d = new Date(s.performedAt ?? s.timeCreated);
+  return `${d.getDate()}/${d.getMonth() + 1}`;
+});
 
-  const romData = sessions.map((s) => s.metrics?.rom ?? 0);
-  const repsData = sessions.map((s) => s.metrics?.reps ?? 0);
+  const romData = sessions.map((s) => s.metrics?.[0]?.AvgROM ?? 0);
+  const repsData = sessions.map((s) => s.metrics?.[0]?.Repetitions ?? 0);
   const scoreData = sessions.map((s) => s.metrics?.score ?? 0);
 
   const baseChartConfig = {

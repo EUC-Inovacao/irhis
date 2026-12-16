@@ -12,11 +12,12 @@ import { useTheme } from '../theme/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { usePatients } from '../context/PatientContext';
 import { Ionicons } from '@expo/vector-icons';
-import type { DoctorPatientItem } from '../services/doctorService';
+import type { DoctorPatientItem, MetricsSummaryItem } from '../services/doctorService';
 import PatientCard from '@components/PatientCard';
 import PendingInviteCard from '@components/PendingInviteCard';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+
 
 interface StatCardProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -67,36 +68,15 @@ const DoctorHomeScreen = ({ navigation }: any) => {
     }, [fetchPatients])
   );
 
-  const formatMetricValue = (metric: {
-    avgROM?: number | null;
-    avgVelocity?: number | null;
-    [k: string]: unknown;
-  }): string => {
-    const rom = metric.avgROM ?? (metric as any).AvgROM;
-    const vel = metric.avgVelocity ?? (metric as any).AvgVelocity;
-    const romNum =
-      typeof rom === 'number'
-        ? rom
-        : typeof rom === 'string'
-          ? parseFloat(rom)
-          : NaN;
-    const velNum =
-      typeof vel === 'number'
-        ? vel
-        : typeof vel === 'string'
-          ? parseFloat(vel)
-          : NaN;
-
-    if (!Number.isNaN(romNum)) {
-      return t('doctorHome.metricRom', { value: romNum.toFixed(1) });
-    }
-
-    if (!Number.isNaN(velNum)) {
-      return t('doctorHome.metricVelocity', { value: velNum.toFixed(2) });
-    }
-
-    return t('doctorHome.noValue');
-  };
+const formatMetricValue = (metric: MetricsSummaryItem): string => {
+  if (metric.avgROM !== null) {
+    return t('doctorHome.metricRom', { value: metric.avgROM.toFixed(1) });
+  }
+  if (metric.avgVelocity !== null) {
+    return t('doctorHome.metricVelocity', { value: metric.avgVelocity.toFixed(2) });
+  }
+  return t('doctorHome.noValue');
+};
 
   const renderHeader = () => (
     <>
@@ -219,20 +199,20 @@ const DoctorHomeScreen = ({ navigation }: any) => {
           </Text>
           <View style={[styles.quickViewRow, { marginBottom: 4 }]}>
             <Text style={[styles.quickViewMeta, { color: colors.textSecondary }]}>
-              {t('doctorHome.avgPain', { value: trends.avgPain.toFixed(1) })}
+              {t('doctorHome.avgPain', { value: trends.avgPain.toFixed(1) ?? t('doctorHome.noValue'),})}
             </Text>
           </View>
           <View style={[styles.quickViewRow, { marginBottom: 4 }]}>
             <Text style={[styles.quickViewMeta, { color: colors.textSecondary }]}>
               {t('doctorHome.avgFatigue', {
-                value: trends.avgFatigue.toFixed(1),
+                value: trends.avgFatigue.toFixed(1) ?? t('doctorHome.noValue'),
               })}
             </Text>
           </View>
           <View style={[styles.quickViewRow, { marginBottom: 0 }]}>
             <Text style={[styles.quickViewMeta, { color: colors.textSecondary }]}>
               {t('doctorHome.avgDifficulty', {
-                value: trends.avgDifficulty.toFixed(1),
+                value: trends.avgDifficulty.toFixed(1) ?? t('doctorHome.noValue'),
               })}
             </Text>
           </View>
