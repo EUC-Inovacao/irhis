@@ -85,8 +85,8 @@ const PatientProgressGraphs: React.FC<PatientProgressGraphsProps> = ({
 });
 
   const getKneeMetric = (session: any) =>session.metrics?.find((metric: any) => metric.Joint?.toLowerCase() === "knee");
-  const romData = sessions.map((s) => s.metrics?.[0]?.AvgROM ?? 0);
-  const repsData = sessions.map((s) => s.metrics?.[0]?.Repetitions ?? 0);
+  const romData = sessions.map((s) => getKneeMetric(s)?.AvgROM ?? 0);
+  const repsData = sessions.map((s) => getKneeMetric(s)?.Repetitions ?? 0);
   const scoreData = sessions.map((s) => s.metrics?.score ?? 0);
 
   const baseChartConfig = {
