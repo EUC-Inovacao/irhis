@@ -45,8 +45,9 @@ export interface DashboardKPIs {
 }
 
 export interface LatestFeedbackItem {
-  patientId: string;
+  id: string;
   patientName: string;
+  patientId : string
   pain: number;
   fatigue: number;
   difficulty: number;
@@ -55,21 +56,26 @@ export interface LatestFeedbackItem {
 }
 
 export interface MetricsSummaryItem {
-  label: string;
-  value: number;
-  unit?: string;
+  patientName: string;
+  joint: string;
+  side: string | null;
+  date: string | null;
+  avgROM: number | null;
+  avgVelocity: number | null;
 }
 
 export interface RecentActivityItem {
   id: string;
-  type: string;
-  message: string;
-  timestamp: string;
+  type: "session" | "feedback";
+  patientName: string;
+  label: string;
+  date: string | null;
 }
 
 export interface TrendsData {
-  labels: string[];
-  series: Array<{ name: string; data: number[] }>;
+  avgPain: number | null;
+  avgFatigue: number | null;
+  avgDifficulty: number | null;
 }
 
 export async function getDoctorsMePatients(params?: {
@@ -129,14 +135,16 @@ export async function getDoctorsMeLatestFeedback(
 
         if (!latest) return null;
 
+        const timestamp = String(latest.timestamp ?? new Date().toISOString());
         return {
+          id: String(latest.id ?? `${p.id}-${timestamp}`),
           patientId: p.id,
           patientName: p.name,
           pain: Number(latest.pain ?? 0),
           fatigue: Number(latest.fatigue ?? 0),
           difficulty: Number(latest.difficulty ?? 0),
           comments: typeof latest.comments === "string" ? latest.comments : undefined,
-          timestamp: String(latest.timestamp ?? new Date().toISOString()),
+          timestamp,
         } satisfies LatestFeedbackItem;
       } catch {
         return null;
@@ -150,19 +158,43 @@ export async function getDoctorsMeLatestFeedback(
 }
 
 export async function getDoctorsMeMetricsSummary(): Promise<MetricsSummaryItem[]> {
-  const response = await api.get<MetricsSummaryItem[]>("/doctors/me/metrics-summary");
-  return Array.isArray(response.data) ? response.data : [];
+  const response = await api.get<unknown>("/doctors/me/metrics-summary");
+  const raw: any[] = Array.isArray(response.data) ? response.data : [];
+
+  return raw.map((r: any) => ({
+    patientName: r.patientName,
+    joint: r.joint,
+    side: r.side,
+    date: r.date,
+    avgROM: r.avgROM,
+    avgVelocity: r.avgVelocity,
+  }));
 }
 
 export async function getDoctorsMeRecentActivity(): Promise<RecentActivityItem[]> {
-  const response = await api.get<RecentActivityItem[]>("/doctors/me/recent-activity");
-  return Array.isArray(response.data) ? response.data : [];
+  const response = await api.get<unknown>("/doctors/me/recent-activity");
+  const raw: any[] = Array.isArray(response.data) ? response.data : [];
+
+  return raw.map((r: any) => ({
+    id: r.id,
+    type: r.type,
+    patientName: r.patientName,
+    label: r.label,
+    date: r.date,
+  }));
 }
 
 export async function getDoctorsMeTrends(): Promise<TrendsData | null> {
   try {
-    const response = await api.get<TrendsData>("/doctors/me/trends");
-    return response.data;
+    const response = await api.get<unknown>("/doctors/me/trends");
+    const raw: any = response.data;
+    if (!raw || typeof raw !== "object") return null;
+
+    return {
+      avgPain: raw.avgPain,
+      avgFatigue: raw.avgFatigue,
+      avgDifficulty: raw.avgDifficulty,
+    };
   } catch {
     return null;
   }

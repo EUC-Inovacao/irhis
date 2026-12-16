@@ -719,6 +719,64 @@ const styles = StyleSheet.create({
   healthMetricLabel: {
     fontSize: 14,
   },
+    // Session cards
+  sessionCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 10,
+  },
+  sessionIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "rgba(0,0,0,0.05)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  sessionInfo: {
+    flex: 1,
+    marginRight: 8,
+  },
+  sessionTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    marginBottom: 4,
+  },
+  sessionDate: {
+    fontSize: 12,
+    marginBottom: 4,
+  },
+  sessionSummary: {
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  viewAllText: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  emptySessionContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: "rgba(0,0,0,0.03)",
+  },
+  emptySessionTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    marginTop: 10,
+    marginBottom: 4,
+    textAlign: "center",
+  },
+  emptySessionText: {
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: "center",
+  },
   feedbackItem: {
     borderRadius: 8,
     padding: 12,
