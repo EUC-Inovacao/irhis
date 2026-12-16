@@ -589,6 +589,8 @@ async function analyzeHipMetrics(
       p95: p95VelocityVal,
     },
   });
+  
+  const repetitions = countRepsSafe(hipAnglesArray, alignedTime, romValue);
 
   return {
     rom: romValue,
@@ -599,7 +601,7 @@ async function analyzeHipMetrics(
     avgVelocity: avgVelocityVal,
     peakVelocity: peakVelocityVal,
     p95Velocity: p95VelocityVal,
-    repetitions: 0, // Simplificado
+    repetitions, 
   };
 }
 
