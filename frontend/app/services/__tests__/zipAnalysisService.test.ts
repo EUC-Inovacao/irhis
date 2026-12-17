@@ -1,4 +1,4 @@
-import { analyzeZip, loadSessionFromZip } from './zipAnalysisService';
+import { analyzeZip, loadSessionFromZip } from '../zipAnalysisService';
 import JSZip from 'jszip';
 
 /**
