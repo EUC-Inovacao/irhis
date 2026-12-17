@@ -26,7 +26,7 @@ import {
   getMovellaBleService,
 } from "@services/movellaBleService";
 import { createCSVForSensor } from "@services/bleDataConverter";
-import { createLocalAnalysisApi, AnalysisResult } from "@services/analysisApi";
+import { createLocalAnalysisApi } from "@services/analysisApi";
 import type { Session, SensorStream } from "@io/zipReader";
 import { createSessionFromAnalysisResult } from "@services/sessionService";
 import { getPatientBodyMeasurements } from "@services/patientService";
