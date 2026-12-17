@@ -25,7 +25,7 @@ import movementService, {
   PerKneeAnalysisResult,
 } from "@services/movementService";
 import { analyzeZip, Analysis } from "@services/zipAnalysisService";
-import { localAnalysisApi, AnalysisResult } from "@services/analysisApi";
+import { localAnalysisApi } from "@services/analysisApi";
 import { getHistoricalSessionData } from "@services/historicalDataService";
 import { SegmentOrientation } from "../types";
 import * as THREE from "three";
