@@ -40,6 +40,9 @@
       ],
       "@storage/*": [
         "app/storage/*"
+      ],
+      "@io/*": [
+        "app/io/*"
       ]
     },
     "skipLibCheck": true
