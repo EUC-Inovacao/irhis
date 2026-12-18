@@ -284,6 +284,7 @@ export type RootStackParamList = {
   PrivacyNotice: undefined;
   HelpCenter: undefined;
   About: undefined;
+  Recordings: undefined; // hidden: long-press "About" in the profile
 
   // NOVAS ROTAS IRHIS-46 (ONBOARDING):
   TokenEntry: undefined;

@@ -729,5 +729,16 @@
     "kneeExtensionInstruction": "Sentado, estique uma perna e volte a baixá-la. Primeiro a perna direita, depois a esquerda.",
     "march": "Marcha no lugar",
     "marchInstruction": "Levante um joelho e depois o outro, como se andasse sem sair do lugar. Cada par de passos conta como um."
+  },
+  "recordings": {
+    "title": "Gravações",
+    "intro": "Dados brutos dos sensores das últimas 10 gravações neste telemóvel, para análise num computador. Os ficheiros exportados têm apenas dados de movimento, sem o nome do paciente.",
+    "details": "{{seconds}} s · {{sensors}} sensores",
+    "export": "Exportar",
+    "empty": "Ainda não há gravações guardadas neste telemóvel.",
+    "shareFailed": "Não foi possível exportar a gravação",
+    "deleteAll": "Apagar todas",
+    "deleteAllTitle": "Apagar gravações",
+    "deleteAllConfirm": "Apagar todas as gravações guardadas neste telemóvel? Não é possível desfazer."
   }
 }

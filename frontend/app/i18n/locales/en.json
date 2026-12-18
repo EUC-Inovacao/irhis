@@ -729,5 +729,16 @@
     "kneeExtensionInstruction": "Sitting, straighten one leg and lower it again. First the right leg, then the left.",
     "march": "March in place",
     "marchInstruction": "Lift one knee, then the other, as if walking in place. Each pair of steps counts as one."
+  },
+  "recordings": {
+    "title": "Recordings",
+    "intro": "Raw sensor data of the last 10 recordings on this phone, for analysis on a computer. Exported files contain movement data only, without the patient's name.",
+    "details": "{{seconds}} s · {{sensors}} sensors",
+    "export": "Export",
+    "empty": "No recordings saved on this phone yet.",
+    "shareFailed": "Could not export the recording",
+    "deleteAll": "Delete all",
+    "deleteAllTitle": "Delete recordings",
+    "deleteAllConfirm": "Delete all recordings saved on this phone? This cannot be undone."
   }
 }

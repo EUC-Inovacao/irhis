@@ -17,6 +17,7 @@ type MenuItemProps = {
     icon?: React.ComponentProps<typeof Ionicons>['name'];
     label: string;
     onPress?: () => void;
+    onLongPress?: () => void;
     isDestructive?: boolean;
     showChevron?: boolean;
     valueElement?: React.ReactNode;
@@ -88,10 +89,12 @@ const ProfileScreen = () => {
         setIsLanguageModalVisible(false);
     };
 
-    const MenuItem = ({ icon, label, onPress, isDestructive = false, showChevron = true, valueElement }: MenuItemProps) => (
+    const MenuItem = ({ icon, label, onPress, onLongPress, isDestructive = false, showChevron = true, valueElement }: MenuItemProps) => (
         <TouchableOpacity 
             style={[styles.menuItem, { borderBottomColor: colors.border }]} 
             onPress={onPress} 
+            onLongPress={onLongPress}
+            delayLongPress={3000}
             disabled={!onPress}
         >
             <View style={styles.menuItemLeft}>
@@ -180,6 +183,8 @@ const ProfileScreen = () => {
                     icon="information-circle-outline" 
                     valueElement={<Text style={{ color: colors.textSecondary, marginRight: 8 }}>v1.0.0</Text>} 
                     onPress={() => navigation.navigate('About')} 
+                    // Hidden: hold for 3 s to open the raw recordings export (for the team, not patients)
+                    onLongPress={() => navigation.navigate('Recordings')}
                 />
             </View>
 

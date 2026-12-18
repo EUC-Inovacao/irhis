@@ -35,6 +35,7 @@ import TwoFactorSetupScreen from '../screens/TwoFactorSetupScreen';
 import PrivacyNoticeScreen from '../screens/PrivacyNoticeScreen';
 import HelpCenterScreen from '../screens/HelpCenterScreen';
 import AboutScreen from '../screens/AboutScreen';
+import RecordingsScreen from '../screens/RecordingsScreen';
 import type { RootStackParamList } from '../types';
 
 import TokenEntryScreen from '../screens/onboarding/TokenEntryScreen';
@@ -381,6 +382,14 @@ const AppNavigator = () => {
               name="About" 
               component={AboutScreen} 
               options={{ headerShown: false }} 
+            />
+            <Stack.Screen
+              name="Recordings"
+              component={RecordingsScreen}
+              options={{
+                headerTitle: t('recordings.title'),
+                headerBackTitle: t('common.back'),
+              }}
             />
           </>
         ) : (

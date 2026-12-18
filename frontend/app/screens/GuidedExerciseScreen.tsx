@@ -105,7 +105,7 @@ const GuidedExerciseScreen: React.FC<{ navigation?: any }> = ({ navigation }) =>
     await new Promise((r) => setTimeout(r, 1500));
     setPhase("saving");
     try {
-      resultRef.current = await recorder.analyze(patientId);
+      resultRef.current = await recorder.analyze(patientId, name);
     } catch (error) {
       console.warn("[Guided] Analysis failed:", error);
       resultRef.current = null;
@@ -113,7 +113,7 @@ const GuidedExerciseScreen: React.FC<{ navigation?: any }> = ({ navigation }) =>
       return;
     }
     await save();
-  }, [patientId, recorder, save]);
+  }, [name, patientId, recorder, save]);
 
   // ---- target reached / Terminei -------------------------------------------
   const completeCurrentSide = useCallback(() => {

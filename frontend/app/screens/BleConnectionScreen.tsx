@@ -26,6 +26,7 @@ import {
   getMovellaBleService,
 } from "@services/movellaBleService";
 import { createCSVForSensor } from "@services/bleDataConverter";
+import { saveRecording } from "@services/recordingStore";
 import { createLocalAnalysisApi, AnalysisResult } from "@services/analysisApi";
 import type { Session, SensorStream } from "@io/zipReader";
 import { createSessionFromAnalysisResult } from "@services/sessionService";
@@ -457,6 +458,23 @@ const BleConnectionScreen: React.FC<BleConnectionScreenProps> = ({
       console.log("🔬 [UI] Hip right ROM:", result.hip.right?.rom);
 
       setBleAnalysisResult(result);
+
+      // Keep the raw data on the phone for export (hidden Recordings screen); never blocks the flow
+      const tracker = repTrackerRef.current;
+      saveRecording({
+        label: params.exerciseName || t("navigation.recordExercise"),
+        startTime: exerciseStartTime,
+        data: exerciseDataRef.current,
+        tags: deviceTagMap,
+        alignedTimes,
+        liveReps: {
+          squat: tracker.repsFor("squat"),
+          kneeExtensionRight: tracker.repsFor("knee-extension", "right"),
+          kneeExtensionLeft: tracker.repsFor("knee-extension", "left"),
+          march: tracker.repsFor("march"),
+        },
+        result,
+      });
 
       setCanAnalyze(false);
       setSubmitted(false);

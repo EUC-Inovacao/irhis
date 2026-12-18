@@ -12,6 +12,7 @@ import { SensorClock, alignStreams, createSensorClock, trackSample } from "../an
 import { buildSessionFromBleData } from "../analysis/bleSession";
 import { createLocalAnalysisApi } from "../services/analysisApi";
 import { getPatientBodyMeasurements } from "../services/patientService";
+import { saveRecording } from "../services/recordingStore";
 import type { CountingMode, Side } from "../exercises/catalog";
 import type { AnalysisResult } from "../types";
 
@@ -155,8 +156,8 @@ export function useExerciseRecorder() {
     []
   );
 
-  /** Analyse the last recording on the phone. */
-  const analyze = useCallback(async (patientId?: string | null): Promise<AnalysisResult> => {
+  /** Analyse the last recording on the phone. `label` names the copy kept for export. */
+  const analyze = useCallback(async (patientId?: string | null, label?: string): Promise<AnalysisResult> => {
     const deviceTagMap = new Map<string, DeviceTag>();
     for (const [id, tag] of Array.from(tagByIdRef.current.entries())) {
       if (dataRef.current.has(id)) deviceTagMap.set(id, tag);
@@ -179,6 +180,23 @@ export function useExerciseRecorder() {
     const result = await createLocalAnalysisApi().analyzeSession(session, {
       bodyHeight_m: body.bodyHeight_m,
       bodyMass_kg: body.bodyMass_kg,
+    });
+    // Keep the raw data on the phone for export (hidden Recordings screen); never blocks or fails the flow
+    const tracker = trackerRef.current;
+    saveRecording({
+      label: label || "exercise",
+      startTime: startTimeRef.current ?? new Date(),
+      endTime: endTimeRef.current,
+      data: dataRef.current,
+      tags: deviceTagMap,
+      alignedTimes: aligned,
+      liveReps: {
+        squat: tracker.repsFor("squat"),
+        kneeExtensionRight: tracker.repsFor("knee-extension", "right"),
+        kneeExtensionLeft: tracker.repsFor("knee-extension", "left"),
+        march: tracker.repsFor("march"),
+      },
+      result: result as AnalysisResult,
     });
     return result as AnalysisResult;
   }, []);
