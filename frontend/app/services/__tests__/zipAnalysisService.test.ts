@@ -19,11 +19,11 @@ PacketCounter,SampleTimeFine,Euler_X,Euler_Y,Euler_Z,FreeAcc_X,FreeAcc_Y,FreeAcc
     let eulerX, eulerY, eulerZ;
 
     if (deviceTag === 1 || deviceTag === 3) { // Thigh sensors
-      eulerX = angle;
+      eulerX = 0;
       eulerY = 0;
       eulerZ = 0;
     } else { // Shank sensors  
-      eulerX = angle + 10; // Offset to create knee angle
+      eulerX = angle; // Offset to create knee angle
       eulerY = 0;
       eulerZ = 0;
     }
@@ -115,6 +115,10 @@ describe('ZIP Analysis Service', () => {
       expect(typeof analysis.right.avgVelocity).toBe('number');
 
       // Verify realistic ranges (not hardcoded values)
+      console.log("REPS: "+analysis.left.repetitions);
+      console.log("ROM: "+analysis.left.rom);
+      console.log("Avg Velocity: "+analysis.left.avgVelocity);
+
       expect(analysis.left.repetitions).toBeGreaterThan(0);
       expect(analysis.left.repetitions).toBeLessThan(20); // Reasonable range
       expect(analysis.left.rom).toBeGreaterThan(0);
