@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useTheme } from "@theme/ThemeContext";
 import { useTranslation } from "react-i18next";
-import { AnalysisResult } from "@types";
+import type { AnalysisResult } from "../types";
 
 interface LocalAnalysisResultsProps {
   result: AnalysisResult;

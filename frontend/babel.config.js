@@ -22,6 +22,7 @@ module.exports = function(api) {
             '@types': './app/types',
             '@services': './app/services',
             '@storage': './app/storage',
+            '@io': './app/io',
           },
           extensions: ['.js', '.jsx', '.ts', '.tsx'],
         },
