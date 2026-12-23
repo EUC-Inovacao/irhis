@@ -114,11 +114,6 @@ describe('ZIP Analysis Service', () => {
       expect(typeof analysis.right.maxExtension).toBe('number');
       expect(typeof analysis.right.avgVelocity).toBe('number');
 
-      // Verify realistic ranges (not hardcoded values)
-      console.log("REPS: "+analysis.left.repetitions);
-      console.log("ROM: "+analysis.left.rom);
-      console.log("Avg Velocity: "+analysis.left.avgVelocity);
-
       expect(analysis.left.repetitions).toBeGreaterThan(0);
       expect(analysis.left.repetitions).toBeLessThan(20); // Reasonable range
       expect(analysis.left.rom).toBeGreaterThan(0);
