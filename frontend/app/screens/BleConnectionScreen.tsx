@@ -27,7 +27,7 @@ import {
 } from "@services/movellaBleService";
 import { createCSVForSensor } from "@services/bleDataConverter";
 import { saveRecording } from "@services/recordingStore";
-import { createLocalAnalysisApi, AnalysisResult } from "@services/analysisApi";
+import { createLocalAnalysisApi } from "@services/analysisApi";
 import type { Session, SensorStream } from "@io/zipReader";
 import { createSessionFromAnalysisResult } from "@services/sessionService";
 import { getPatientBodyMeasurements } from "@services/patientService";
@@ -44,6 +44,7 @@ import {
   createSensorClock,
   trackSample,
 } from "../analysis/clockSync";
+import type { AnalysisResult } from "../types";
 
 /** mm:ss */
 function formatElapsed(totalSeconds: number): string {
