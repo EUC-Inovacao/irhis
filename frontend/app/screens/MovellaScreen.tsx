@@ -25,7 +25,7 @@ import movementService, {
   PerKneeAnalysisResult,
 } from "@services/movementService";
 import { analyzeZip, Analysis } from "@services/zipAnalysisService";
-import { localAnalysisApi, AnalysisResult } from "@services/analysisApi";
+import { localAnalysisApi } from "@services/analysisApi";
 import { getHistoricalSessionData } from "@services/historicalDataService";
 import { SegmentOrientation } from "../types";
 import * as THREE from "three";
@@ -41,6 +41,7 @@ import { getPatientBodyMeasurements } from "@services/patientService";
 import { useTranslation } from "react-i18next";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import type { RootStackParamList } from "../types";
+import type { AnalysisResult } from "../types";
 
 interface SensorData {
   Quat_W?: number;
