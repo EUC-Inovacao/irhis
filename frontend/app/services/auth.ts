@@ -4,6 +4,7 @@ import type { User } from '../types';
 
 export type AuthRole = "patient" | "doctor" | "Patient" | "Doctor";
 export type AuthResponse = { token: string; user: User };
+export type ChangePasswordResponse = { message: string };
 
 function isAxiosError(error: unknown): error is AxiosError {
   return axios.isAxiosError(error);
@@ -101,3 +102,25 @@ export async function signup(name: string, email: string, password: string, role
     throw new Error("Unexpected signup error.");
   }
 }; 
+
+export async function changePassword(password: string): Promise<ChangePasswordResponse> {
+  try {
+    const response = await api.put<ChangePasswordResponse>("/me/password", { password });
+    return response.data;
+  } catch (error: unknown) {
+    if (isAxiosError(error)) {
+      const status = error.response?.status;
+
+      // Network errors should be thrown immediately
+      if (status === 503 || error.code === "ECONNREFUSED" || String(error.message).includes("Network Error")) {
+        throw new Error(networkMessage(api.defaults.baseURL));
+      }
+      
+      // Handle other Axios errors using the backend error message
+      const msg = (error.response?.data as { error?: string } | undefined)?.error || error.message;
+      throw new Error(msg);
+    }
+
+    throw new Error("Unexpected change password error.");
+  }
+}
