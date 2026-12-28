@@ -3,7 +3,8 @@
  * Ensures no hard-coded values and proper local computation
  */
 
-import { localAnalysisApi, AnalysisResult } from "../analysisApi";
+import { localAnalysisApi } from "../analysisApi";
+import { AnalysisResult } from "../../types";
 import { loadSessionFromZip } from "../../io/zipReader";
 
 // Mock JSZip
@@ -129,8 +130,6 @@ ${rows
       (require("jszip") as any).loadAsync.mockResolvedValue(mockZip);
 
       const result = await localAnalysisApi.analyzeZip("mock-zip-content", {
-        thresholdAngleDeg: 18,
-        minPeakDistanceSec: 0.6,
         artificialDelayMs: 0,
       });
 
@@ -155,14 +154,12 @@ ${rows
       expect(typeof result.hip.left.rom).toBe("number");
       expect(typeof result.hip.right.rom).toBe("number");
 
-      // Verify CoM metrics - check structure first
+      // Verify CoM metrics
       expect(result.com).toBeDefined();
-      if (result.com.overall) {
-        expect(typeof result.com.overall.verticalAmp_cm).toBe("number");
-        expect(typeof result.com.overall.mlAmp_cm).toBe("number");
-        expect(typeof result.com.overall.apAmp_cm).toBe("number");
-        expect(typeof result.com.overall.rms_cm).toBe("number");
-      }
+      expect(typeof result.com.verticalAmp_cm).toBe("number");
+      expect(typeof result.com.mlAmp_cm).toBe("number");
+      expect(typeof result.com.apAmp_cm).toBe("number");
+      expect(typeof result.com.rms_cm).toBe("number");
     });
 
     it("should detect approximately 5 cycles in synthetic data", async () => {
@@ -180,8 +177,6 @@ ${rows
       (require("jszip") as any).loadAsync.mockResolvedValue(mockZip);
 
       const result = await localAnalysisApi.analyzeZip("mock-zip-content", {
-        thresholdAngleDeg: 15,
-        minPeakDistanceSec: 0.6,
         artificialDelayMs: 0,
       });
 
@@ -467,7 +462,6 @@ PacketCounter,SampleTimeFine,Euler_X,Euler_Y,Euler_Z,FreeAcc_X,FreeAcc_Y,FreeAcc
         /maxExtension\s*=\s*\d+/,
         /avgVelocity\s*=\s*\d+/,
         /return\s*{\s*repetitions:\s*\d+/,
-        // /return\s*{\s*rom:\s*\d+/,
       ];
 
       hardcodedPatterns.forEach((pattern) => {
